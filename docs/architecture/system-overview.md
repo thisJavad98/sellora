@@ -35,7 +35,7 @@ All of the code is in `apps/api`.
 4. `GET /healthz` reports only that the process is alive. It does not connect to PostgreSQL or Redis.
 5. `GET /readyz` returns `503` when `DATABASE_URL` is empty and says the database is not configured. When the value is set, it pings. Redis is pinged only when `REDIS_URL` is set. A dependency error in the response does not repeat the DSN.
 6. `GET /api/v1/meta` returns the name `sellora-api`, version `0.1.0`, and phase `00`.
-7. A product route reaches that domain's service. The service returns the typed error `not_implemented`, and HTTP translates it to `501` with the body `{"error":{"code":"not_implemented","message":"..."}}`. There is no fake success response for login, search, or a model.
+7. Account and conversation routes run when a database pool is configured. Other product routes still return the typed error `not_implemented`, and HTTP translates it to `501`. A conversation run calls the model only after the daily quota check. It does not invent a price or a source link. Search does not return a fake result.
 
 The HTTP server uses these timeouts: read 10 seconds, header 5 seconds, write 30 seconds, idle 120 seconds. The conversation event route is not a stream in this phase. When Server-Sent Events are built, that route needs its own timeout.
 
@@ -49,12 +49,11 @@ Queue names: `website_ingestion`, `document_processing`, `embedding_generation`,
 
 PostgreSQL 16 with pgvector is the system of record. Migrations use Goose in `apps/api/migrations` and are embedded in the `cmd/migrate` binary. `up` applies every pending version and `down` rolls back one version. sqlc is configured only and is not generated in this phase, because the down section of each Goose file lives in the same file as the up section.
 
-## What phase 00 deliberately does not build
+## What is still not built
 
-- Issuing and validating a session cookie
-- Enforcing roles and permissions, even though the system roles are seeded
+- Enforcing organization roles and permissions, even though the system roles are seeded
 - Row Level Security
-- Any call to a model, an embedding API, or product search
+- An embedding API, or product search
 - Calls to Meta, and Instagram OAuth
 - Accepting a URL, including a knowledge-base website and a Reel
 - Payments, quotas, and audit writes

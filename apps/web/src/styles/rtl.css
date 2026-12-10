@@ -1,0 +1,88 @@
+/* Physical kit rules stay LTR. These mirrors run only when the page is Persian. */
+
+.locale-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 8px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+}
+.shell .locale-link { padding-inline: 12px; border-radius: 999px; }
+.shell .locale-link:hover { background: var(--p-bg); }
+
+html[dir="rtl"] .skip-link {
+  left: auto;
+  right: max(var(--gut), (100% - var(--container)) / 2);
+}
+
+html[dir="rtl"] .nav__link:hover::before,
+html[dir="rtl"] .nav__link:focus-visible::before,
+html[dir="rtl"] .nav__item:hover > .nav__link::before,
+html[dir="rtl"] .nav__item:focus-within > .nav__link::before {
+  transform-origin: right;
+}
+
+html[dir="rtl"] .nav__toggle,
+html[dir="rtl"] .nav:not(.is-open) .nav__actions {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+html[dir="rtl"] .footer__mark .mark,
+html[dir="rtl"] .footer .nav__logo .mark,
+html[dir="rtl"] .nav__logo .mark {
+  margin-right: 0;
+  margin-left: 0.18em;
+}
+
+html[dir="rtl"] [data-moment="pinned-chapters"] .mo-pc__step {
+  padding-left: 0;
+  padding-right: var(--s-5);
+  border-left: 0;
+  border-right: 2px solid var(--line);
+}
+
+html[dir="rtl"] [data-moment="pinned-chapters"].is-live .mo-pc__step.is-on {
+  border-left-color: transparent;
+  border-right-color: var(--accent);
+}
+
+@media (min-width: 640px) {
+  html[dir="rtl"] [data-moment="pinned-chapters"]:not(.is-live) .mo-pc__step {
+    border-right: 0;
+    padding-right: 0;
+  }
+}
+
+html[dir="rtl"] .kicker, html[dir="rtl"] .draft-flag { letter-spacing: 0; text-transform: none; }
+
+html[dir="rtl"] .hero--centred .hero__window > .ly-piece {
+  left: auto;
+  right: 50%;
+  transform: translateX(50%);
+}
+@media (max-width: 639px) {
+  html[dir="rtl"] .hero--centred .hero__window > .ly-piece {
+    right: var(--s-4);
+    transform: none;
+  }
+}
+
+html[dir="rtl"] .hero__window,
+html[dir="rtl"] .flow-screen,
+html[dir="rtl"] .faq,
+html[dir="rtl"] .blocks {
+  text-align: start;
+}
+
+html[dir="rtl"] .bubble--me {
+  border-end-end-radius: 6px;
+}
+
+html[dir="rtl"] .plans ul,
+html[dir="rtl"] .footer__col ul {
+  padding-inline-start: 1.1em;
+  padding-inline-end: 0;
+}

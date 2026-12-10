@@ -29,6 +29,8 @@ GATE: ERROR (consistency.mjs could not walk 1440, 390)
 
 The Chrome renderer died during the check. The skill said not to run that same check again.
 
-## Color
+## Color and type
 
-The `cool-grey-cobalt` palette is the proposal from the skill's first pass. The founder has not approved it. The page's own colors do not include purple or lilac. Details are in `docs/product/design-direction.md`.
+The primary color is orange (`#e4570c` accent, `#c43b09` on buttons). Persian pages use Vazirmatn. English pages use Geist. Details are in `docs/product/design-direction.md`.
+
+The browser calls the API through `/backend`, which this server proxies to `API_URL` (default `http://localhost:8080`). Sign-in and the conversation need that API, with `XAI_API_KEY` set for a model reply.

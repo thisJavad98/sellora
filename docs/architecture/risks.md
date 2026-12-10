@@ -16,7 +16,7 @@ The conversation model and the embedding model are not chosen yet. Some provider
 
 ## Prompt injection
 
-A knowledge base, a website, and Reel text are untrusted input. Retrieved text must not change the system instruction or call a billing tool or another tenant's data. Phase 00 does not call a model, so this control does not exist. When a run is built, tools need an explicit allow, and retrieved text stays separate from the system instruction.
+A knowledge base, a website, and Reel text are untrusted input. Retrieved text must not change the system instruction or call a billing tool or another tenant's data. A conversation run now calls the model. The system instruction is a fixed string, and the person's text is a separate user message. The run has no tools. Retrieved catalog text is not passed in, because catalog search is not built.
 
 ## Tenant leak
 
@@ -24,4 +24,4 @@ RLS is off, and application authorization does not yet run a tenant query. Today
 
 ## Cost abuse
 
-A model run and an embedding run with no quota can take cost out of control. The `ai_usage_logs` table is the place to record tokens and `cost_minor`, but phase 00 neither calls a model nor enforces a cap. `GET /api/v1/usage` returns `501`. Before the first model call, the organization cap and the rejection of a run over that cap have to sit on the same path as the call, not only in a later report.
+A model run and an embedding run with no quota can take cost out of control. A conversation run writes `ai_usage_logs` and refuses the call when that user already has 30 runs in the last 24 hours. `GET /api/v1/usage` still returns `501`. The cap is per user, not yet per organization, and it is checked on the run path before the model is called.

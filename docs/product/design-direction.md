@@ -6,23 +6,23 @@ The page is a software page: `site-kind` and `page-type` are both `software`. Th
 
 ## The pass
 
-These are the result of the skill's first pass, not a preference. The founder has not approved the color.
+The ground, type, and layout come from the skill's first pass. The founder later set the primary color to orange and asked for Vazirmatn on Persian pages.
 
-- Palette: `cool-grey-cobalt`. Ground `#eef0f3`, surface `#e2e5ea`, ink `#0b0c0e`, accent `#1f2de6`. The accent's OKLCH hue is about 267, outside the purple and lilac range (about 270 to 330), so the palette was not changed.
-- Why it fits buying and selling: a cool, near-white ground reads like catalog paper, and cobalt blue marks only the next step for the buyer or the store.
+- Palette: cool grey ground with an orange primary. Ground `#eef0f3`, surface `#e2e5ea`, ink `#0b0c0e`, accent `#e4570c`, action `#c43b09`. The founder set the primary to orange. Persian pages use Vazirmatn. English pages use Geist, with Vazirmatn as the fallback.
+- Why it fits buying and selling: a cool, near-white ground reads like catalog paper, and orange marks only the next step for the buyer or the store.
 - Radius: `round`, because the product is consumer-facing.
-- Type: the first pair, Geist for text and Geist Mono for monospace.
+- Type: Geist for English, Vazirmatn for Persian, Geist Mono for monospace.
 - Hero: `centred`. Navigation `nav-centre`. Footer `footer-dark`. Close `close-type`. Button `pill`. Mark `arc`.
 - One live effect: `gradient-mesh` in the hero window, with `speed` zero and seed 11, so the ground is drawn once and held.
 - Card grounds, the same family and still: `painterly-landscape` with `drift` zero and seeds 21, 34, and 55, only on the three steps of the sources section.
 - One moment: `line-carries-colour` on the stores section, with `from` set to `base`. The pass seed is `94090fbc`. The page has seven sections, so one moment is enough.
-- The skill's own light ground (`sage`) is only a token beside the palette. The page color is the cobalt palette, and purple or lilac is not in the page's own colors.
+- The skill's own light ground (`sage`) is only a token beside the palette. The page primary is orange, and purple or lilac is not in the page's own colors.
 
 `bg-band` and `bg-mist` were not applied. Those two classes center the content and break the section box and the frame fill. The dark rhythm is only the stores section and the footer.
 
 ## Proposal versus approval
 
-The palette, type, hero, effect, and moment are proposals from this pass. The founder has approved none of them. No user count, revenue, score, review, customer logo, or sum of money was invented. Price is not approved. There is no street address, phone number, or registration number. A contact address, if one is needed later, stays on `hello@sellora.example` and is not printed on the page.
+The hero, effect, and moment are proposals from this pass. The founder set the primary color to orange and the Persian type to Vazirmatn. The hero, effect, and moment are still unconfirmed. No user count, revenue, score, review, customer logo, or sum of money was invented. Price is not approved. There is no street address, phone number, or registration number. A contact address, if one is needed later, stays on `hello@sellora.example` and is not printed on the page.
 
 ## Pages that exist
 

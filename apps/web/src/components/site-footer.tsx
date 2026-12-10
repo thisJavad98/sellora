@@ -1,7 +1,7 @@
 import { pathFor, type SiteCopy } from "@/content/copy";
 
 function anchor(home: boolean, locale: string, href: string) {
-  if (href === "#contact") return "#contact";
+  if (href === "#contact") return home ? pathFor(locale, "contact") : href;
   if (href.startsWith("#")) return home ? href : `/${locale}${href}`;
   return href;
 }
@@ -50,7 +50,7 @@ export function SiteFooter({ copy, home }: { copy: SiteCopy; home: boolean }) {
 
 export function ActionBar({ copy }: { copy: SiteCopy }) {
   return (
-    <nav className="actionbar" aria-label="Quick actions">
+    <nav className="actionbar home-actionbar ground-inverse" aria-label={copy.locale === "fa" ? "دسترسی سریع" : "Quick actions"}>
       <a className="btn btn--primary" href={pathFor(copy.locale, "register")}>{copy.primary}</a>
     </nav>
   );

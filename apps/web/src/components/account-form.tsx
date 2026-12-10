@@ -2,23 +2,46 @@
 
 import { useState } from "react";
 import { pathFor, type SiteCopy } from "@/content/copy";
+import { api, readError } from "@/lib/api";
 
 export function AccountForm({ copy, mode }: { copy: SiteCopy; mode: "login" | "register" }) {
   const t = copy.auth;
   const [fields, setFields] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
+  const [pending, setPending] = useState(false);
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const next: Record<string, string> = {};
     const email = String(data.get("email") || "");
     const password = String(data.get("password") || "");
-    if (mode === "register" && String(data.get("name") || "").trim().length < 2) next.name = t.nameError;
+    const name = String(data.get("name") || "").trim();
+    if (mode === "register" && name.length < 2) next.name = t.nameError;
     if (!email.includes("@")) next.email = t.emailError;
     if (password.length < 8) next.password = t.passwordError;
     setFields(next);
-    setNotice(Object.keys(next).length ? "" : t.disconnected);
+    if (Object.keys(next).length) {
+      setNotice("");
+      return;
+    }
+    setPending(true);
+    setNotice("");
+    try {
+      const response = await api(mode === "login" ? "/api/v1/auth/login" : "/api/v1/auth/register", {
+        method: "POST",
+        body: JSON.stringify({ email, password, name, locale: copy.locale }),
+      });
+      if (!response.ok) {
+        setNotice(await readError(response, t.disconnected));
+        return;
+      }
+      window.location.assign(pathFor(copy.locale, "chat"));
+    } catch {
+      setNotice(t.disconnected);
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -41,7 +64,7 @@ export function AccountForm({ copy, mode }: { copy: SiteCopy; mode: "login" | "r
         {fields.password ? <p className="err" role="alert">{fields.password}</p> : null}
       </div>
       <div className="auth-actions">
-        <button className="btn btn--primary" type="submit">{mode === "login" ? t.loginSubmit : t.registerSubmit}</button>
+        <button className="btn btn--primary" type="submit" disabled={pending}>{mode === "login" ? t.loginSubmit : t.registerSubmit}</button>
         <a className="link" href={pathFor(copy.locale, mode === "login" ? "register" : "login")}>
           {mode === "login" ? t.switchRegister : t.switchLogin}
         </a>

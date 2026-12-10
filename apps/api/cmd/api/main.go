@@ -10,6 +10,11 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/sellora/api/internal/ai"
+	"github.com/sellora/api/internal/auth"
+	"github.com/sellora/api/internal/conversations"
 	"github.com/sellora/api/internal/platform/config"
 	apihttp "github.com/sellora/api/internal/platform/http"
 	"github.com/sellora/api/internal/platform/logging"
@@ -34,6 +39,8 @@ func run() int {
 		"app_env", cfg.AppEnv,
 		"database_configured", cfg.DatabaseURL != "",
 		"redis_configured", cfg.RedisURL != "",
+		"model_configured", cfg.XAIAPIKey != "",
+		"model", cfg.XAIModel,
 	)
 	if cfg.WildcardCORS() {
 		logger.Warn("CORS_ALLOWED_ORIGINS contains *; credentialed CORS is disabled")
@@ -47,17 +54,33 @@ func run() int {
 		RedisURL:    cfg.RedisURL,
 	}
 
+	var pool *pgxpool.Pool
 	if cfg.DatabaseURL != "" {
-		pool, err := postgres.NewPool(ctx, cfg.DatabaseURL)
+		opened, err := postgres.NewPool(ctx, cfg.DatabaseURL)
 		if err != nil {
 			logger.Error("database pool init failed", "error", err)
 			ready.PingDatabase = func(context.Context) error { return err }
 		} else {
+			pool = opened
 			defer pool.Close()
 			ready.PingDatabase = func(ctx context.Context) error {
 				return pool.Ping(ctx)
 			}
 		}
+	}
+
+	deps := apihttp.Deps{
+		Config: apihttp.FromConfig(cfg),
+		Logger: logger,
+		Ready:  ready,
+	}
+	if pool != nil {
+		accounts := auth.NewLive(auth.NewPG(pool), cfg.AppEnv != "development" && cfg.AppEnv != "test")
+		deps.Auth = accounts
+		deps.Conversations = conversations.NewHandler(
+			conversations.NewLive(conversations.NewPG(pool), ai.New(cfg.XAIAPIKey, cfg.XAIModel, cfg.XAIBaseURL)),
+			accounts.UserID,
+		)
 	}
 
 	if cfg.RedisURL != "" {
@@ -73,11 +96,7 @@ func run() int {
 		}
 	}
 
-	srv := apihttp.NewServer(cfg.HTTPAddr, apihttp.NewRouter(apihttp.Deps{
-		Config: apihttp.FromConfig(cfg),
-		Logger: logger,
-		Ready:  ready,
-	}))
+	srv := apihttp.NewServer(cfg.HTTPAddr, apihttp.NewRouter(deps))
 
 	errCh := make(chan error, 1)
 	go func() {

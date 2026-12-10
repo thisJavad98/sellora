@@ -2,6 +2,8 @@
 
 The full contract is in `apps/api/api/openapi.yaml` and its OpenAPI version is `3.1.0`. The product path base is `/api/v1`. `GET /healthz` and `GET /readyz` sit outside that base, because they are infrastructure probes.
 
+When the process has a database pool, account routes and conversation routes do their work. Register and login set `sellora_session`. `POST /api/v1/conversations/{id}/runs` calls the model after a quota check. Without a database pool those same routes still return `501`. The routes listed later in this document as `501` stay unwired either way.
+
 ## Healthy responses
 
 `GET /healthz` and `GET /readyz`, when ready, return this body:

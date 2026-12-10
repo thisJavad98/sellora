@@ -4,9 +4,11 @@ info:
   version: 0.1.0
   summary: Phase 00 contract for the Sellora modular monolith.
   description: |
-    Phase 00 registers the product HTTP contract and implements liveness, readiness, and service metadata.
-    Product routes respond with HTTP 501 and the `not_implemented` error. They do not authenticate, search, or call a model.
-    The cookie session scheme is described and is not issued or enforced.
+    Accounts, sessions, and the shopping conversation are implemented when a database pool is configured.
+    A conversation run calls the xAI Responses API with model grok-4.7 unless XAI_MODEL is set.
+    The session cookie is sellora_session. It is HttpOnly and SameSite=Lax, and Secure outside local development.
+    Routes that are still unwired, and every product route when the process has no database pool, respond with HTTP 501 and the not_implemented error.
+    Those unwired routes do not search a catalog, call Meta, or invent a product.
 servers:
   - url: http://localhost:8080
     description: Local API

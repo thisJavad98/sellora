@@ -6,7 +6,7 @@ This phase lays the infrastructure out so the next path does not have to route a
 
 The future session cookie is named `sellora_session`. Planned attributes: `HttpOnly`, `SameSite=Lax`, and `Secure` when `APP_ENV` is not local development. The raw cookie value is not stored in the database. The `sessions.token_hash` column is for its hash.
 
-Phase 00 sends no `Set-Cookie` and does not accept an `Authorization` header. `POST /api/v1/auth/login` returns `501`.
+When a database pool is configured, register and login set `sellora_session`. The raw value is not stored. `sessions.token_hash` stores its SHA-256. The cookie is `HttpOnly` and `SameSite=Lax`, and `Secure` when `APP_ENV` is not `development` or `test`. Without a database pool those routes still return `501`. The API does not accept an `Authorization` header.
 
 ## CORS
 

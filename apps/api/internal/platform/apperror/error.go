@@ -29,3 +29,8 @@ func NotImplemented(message string) *Error {
 		Status:  http.StatusNotImplemented,
 	}
 }
+
+// New builds a typed error. Status 0 becomes 500 at the HTTP boundary.
+func New(status int, code, message string) *Error {
+	return &Error{Status: status, Code: code, Message: message}
+}

@@ -21,7 +21,6 @@ export function ContactForm({ copy }: { copy: SiteCopy }) {
 
   return (
     <form className="auth-form" onSubmit={onSubmit} noValidate>
-      <p className="form-note">{t.disconnected}</p>
       <div className="field">
         <label htmlFor="name">{t.name}</label>
         <input id="name" name="name" type="text" autoComplete="name" aria-invalid={fields.name ? true : undefined} />

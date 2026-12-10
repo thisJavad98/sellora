@@ -2,12 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { getCopy } from "@/content/copy";
 import { isLocale } from "@/i18n/routing";
+import "@/styles/rtl.css";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#eef0f3",
+  themeColor: "#f7f1e8",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: copy.metaTitle,
       description: copy.metaDescription,
       type: "website",
-      images: ["/share.jpg"],
+      images: ["/assets/home/navy-wool-coat.webp"],
     },
     twitter: { card: "summary_large_image" },
   };
@@ -57,24 +58,25 @@ export default async function LocaleLayout({
         <meta name="page-type" content="software" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/assets/system.css" />
         <link rel="stylesheet" href="/assets/ui/cards.css" />
         <link rel="stylesheet" href="/assets/motion/motion.css" />
         <link rel="stylesheet" href="/assets/backgrounds/backgrounds.css" />
         <link rel="stylesheet" href="/assets/layout/layout.css" />
+        <link rel="stylesheet" href="/assets/moments/pinned-chapters/moment.css" />
         <link rel="stylesheet" href="/assets/icons/icon.css" />
         <style>{`:root {
-  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
-  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
-  --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #8e8f92;
-  --p-inv-accent: #eef0f3; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #eef0f3; --p-inv-action-ink: #0b0c0e;
-  --font-display: "Geist", system-ui, sans-serif;
-  --font-text: "Geist", system-ui, sans-serif;
+  --p-bg: #f7f1e8; --p-surface: #ede4d6; --p-ink: #251d17; --p-muted: #5c4c3f;
+  --p-accent: #e4570c; --p-accent-ink: #ffffff; --p-action: #c43b09; --p-action-ink: #ffffff;
+  --p-inv-bg: #141210; --p-inv-surface: #211d19; --p-inv-ink: #fbf3e8; --p-inv-muted: #c1b2a1;
+  --p-inv-accent: #ff9a61; --p-inv-accent-ink: #241306; --p-inv-action: #ff9a61; --p-inv-action-ink: #241306;
+  --font-display: ${copy.locale === "fa" ? '"Vazirmatn", "Geist", system-ui, sans-serif' : '"Geist", "Vazirmatn", system-ui, sans-serif'};
+  --font-text: ${copy.locale === "fa" ? '"Vazirmatn", "Geist", system-ui, sans-serif' : '"Geist", "Vazirmatn", system-ui, sans-serif'};
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --display-weight: 500;
-  --display-tracking: -0.035em;
-  --display-tracking-xl: -0.045em;
+  --display-tracking: ${copy.locale === "fa" ? "0" : "-0.035em"};
+  --display-tracking-xl: ${copy.locale === "fa" ? "0" : "-0.045em"};
 }`}</style>
         <link rel="stylesheet" href="/assets/ui/base.css" />
         <link rel="stylesheet" href="/assets/ui/chat/fragment.css" />
@@ -87,7 +89,7 @@ export default async function LocaleLayout({
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)" }} />
         <link rel="modulepreload" href="/assets/moments/moments.js" />
         <link rel="modulepreload" href="/assets/moments/lib.js" />
-        <link rel="modulepreload" href="/assets/moments/line-carries-colour/moment.js" />
+        <link rel="modulepreload" href="/assets/moments/pinned-chapters/moment.js" />
       </head>
       <body>{children}</body>
     </html>

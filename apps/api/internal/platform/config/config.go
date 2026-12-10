@@ -23,6 +23,9 @@ type Config struct {
 	AppEnv             string
 	LogLevel           string
 	CORSAllowedOrigins []string
+	XAIAPIKey          string
+	XAIModel           string
+	XAIBaseURL         string
 }
 
 // Load reads environment variables. Missing optional values use defaults.
@@ -36,6 +39,9 @@ func Load() Config {
 		AppEnv:             env("APP_ENV", "development"),
 		LogLevel:           env("LOG_LEVEL", "info"),
 		CORSAllowedOrigins: splitCSV(os.Getenv("CORS_ALLOWED_ORIGINS")),
+		XAIAPIKey:          strings.TrimSpace(os.Getenv("XAI_API_KEY")),
+		XAIModel:           env("XAI_MODEL", "grok-4.7"),
+		XAIBaseURL:         env("XAI_BASE_URL", "https://api.x.ai/v1"),
 	}
 }
 

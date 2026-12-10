@@ -68,9 +68,11 @@ func errNotConfigured(name string) error {
 
 // Deps wires the router. Logger may be nil.
 type Deps struct {
-	Config Config
-	Logger *slog.Logger
-	Ready  Readiness
+	Config        Config
+	Logger        *slog.Logger
+	Ready         Readiness
+	Auth          *auth.Live
+	Conversations *conversations.Handler
 }
 
 // Config is the HTTP-facing subset of process configuration.
@@ -109,9 +111,9 @@ func NewRouter(d Deps) http.Handler {
 	r.Get("/readyz", readyz(logger, d.Ready))
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Get("/meta", meta)
-		auth.RegisterRoutes(r)
+		auth.RegisterRoutes(r, d.Auth)
 		organizations.RegisterRoutes(r)
-		conversations.RegisterRoutes(r)
+		conversations.RegisterRoutes(r, d.Conversations)
 		discovery.RegisterRoutes(r)
 		catalog.RegisterRoutes(r)
 		instagram.RegisterRoutes(r)
@@ -161,15 +163,15 @@ func meta(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// NewServer applies timeouts. SSE is not implemented, so the write timeout
-// can stay bounded. A later streaming route needs its own timeout.
+// NewServer applies timeouts. The write timeout covers a model call and the
+// short event stream that follows it.
 func NewServer(addr string, handler http.Handler) *http.Server {
 	return &http.Server{
 		Addr:              addr,
 		Handler:           handler,
 		ReadTimeout:       10 * time.Second,
 		ReadHeaderTimeout: 5 * time.Second,
-		WriteTimeout:      30 * time.Second,
+		WriteTimeout:      120 * time.Second,
 		IdleTimeout:       120 * time.Second,
 		MaxHeaderBytes:    1 << 20,
 	}

@@ -13,7 +13,7 @@ An AI product for selling and product discovery. Two experiences share one syste
 - Queue: Redis and Asynq
 - Architecture: modular monolith, multi-tenant, API-first
 
-The brand color is a proposal until the founder approves it.
+The primary color is orange. Persian pages use Vazirmatn. English pages use Geist.
 
 ## Layout
 
@@ -47,7 +47,7 @@ What exists:
 - Domain packages with unimplemented services and an idle Asynq worker
 - Marketing pages and product shells in English and Persian, not wired to the API
 
-What phase 00 deliberately does not do: sessions, authorization, Row Level Security, model calls, embeddings, search, Meta or Instagram calls, URL ingestion, payments, quotas, audit writes, and queue handlers. The repository does not number the phases after 00. The order those pieces have to land in is described in `docs/architecture/system-overview.md` and `docs/architecture/risks.md`.
+Accounts and the shopping conversation are wired. Register and sign-in set the `sellora_session` cookie. A chat run calls the xAI model `grok-4.7` when `XAI_API_KEY` is set, after a daily cap of 30 runs, and it does not invent a price or a source link. Catalog search, Instagram, payments, Row Level Security, and queue handlers are still unwired. The order those pieces have to land in is described in `docs/architecture/system-overview.md` and `docs/architecture/risks.md`.
 
 ## Run locally
 

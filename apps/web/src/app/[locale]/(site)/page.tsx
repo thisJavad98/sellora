@@ -1,6 +1,28 @@
+import type { Metadata } from "next";
 import { HomePage } from "@/components/home-page";
 import { getCopy } from "@/content/copy";
+import { getHomeCopy } from "@/content/home-copy";
 import "./home.css";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const copy = getCopy(locale);
+  const landing = getHomeCopy(copy.locale);
+  const title = `${copy.brand} | ${landing.title.join(" ")}`;
+  const description = landing.description;
+  return {
+    title,
+    description,
+    alternates: { languages: { en: "/en", fa: "/fa" } },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      locale: copy.locale === "fa" ? "fa_IR" : "en_US",
+      images: [{ url: "/assets/home/navy-wool-coat.webp", alt: landing.productAlt }],
+    },
+  };
+}
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
