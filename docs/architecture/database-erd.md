@@ -1,12 +1,12 @@
-# مدل داده فاز ۰۰
+# Phase 00 data model
 
-این نمودار فقط جدول‌هایی است که مهاجرت Goose واقعاً می‌سازد. Row Level Security روی هیچ جدولی فعال نیست. جمله SQL در مهاجرت‌ها همین را ثبت کرده است: `Row Level Security is the next step and is not enabled.`
+This diagram includes only the tables Goose actually creates. Row Level Security is not enabled on any table. The migrations record that in SQL: `Row Level Security is the next step and is not enabled.`
 
-کلید اصلی UUID است و زمان‌ها `timestamptz` هستند. پول به‌صورت `bigint` در واحد جزئی به‌علاوه `char(3)` ذخیره می‌شود، نه نوع `money`. `jsonb` فقط برای فراداده انعطاف‌پذیر است.
+Primary keys are UUIDs and timestamps are `timestamptz`. Money is stored as `bigint` in minor units plus `char(3)`, not as the `money` type. `jsonb` is only for flexible metadata.
 
-بعد embedding در `product_embeddings` موقتاً `vector(1536)` است. این عدد باید با انتخاب مدل embedding عوض شود. ستون‌های `embedding_model` و `embedding_version` سازنده بردار را نگه می‌دارند. ایندکس تقریبی نزدیک‌ترین همسایه ساخته نشده است.
+The embedding dimension on `product_embeddings` is temporarily `vector(1536)`. That number has to change when the embedding model is chosen. The columns `embedding_model` and `embedding_version` keep the producer of the vector. An approximate nearest-neighbor index is not created.
 
-## جدول‌های مهاجرت‌شده
+## Migrated tables
 
 ```mermaid
 erDiagram
@@ -45,56 +45,56 @@ erDiagram
     organizations |o--o{ background_job_records : tracks
 ```
 
-### هویت
+### Identity
 
-`users`، `user_profiles`، `user_preferences`، `auth_identities`، `sessions`.
+`users`, `user_profiles`, `user_preferences`, `auth_identities`, `sessions`.
 
-ایمیل با `citext` یکتا است. تصویر `pgvector/pgvector:pg16` افزونه contrib را دارد؛ اگر تصویر بعدی `citext` نداشته باشد، این ستون باید قبل از مهاجرت عوض شود. `password_hash` فقط هش است و فاز ۰۰ هیچ رمزی نمی‌نویسد. `sessions.token_hash` هش cookie است و مقدار خام نشست ذخیره نمی‌شود.
+Email is unique through `citext`. The `pgvector/pgvector:pg16` image includes the contrib extension. If a later image does not include `citext`, this column has to change before the migration runs. `password_hash` stores only a hash, and phase 00 writes no password. `sessions.token_hash` is the hash of the cookie. The raw session value is not stored.
 
-### سازمان
+### Organizations
 
-`organizations`، `roles`، `permissions`، `role_permissions`، `organization_members`، `organization_invitations`.
+`organizations`, `roles`, `permissions`, `role_permissions`, `organization_members`, `organization_invitations`.
 
-نقش سیستمی `organization_id` خالی دارد. شناسه‌های پایدار:
+A system role has an empty `organization_id`. Stable identifiers:
 
-| نقش | UUID |
+| Role | UUID |
 | --- | --- |
 | `owner` | `10000000-0000-4000-8000-000000000001` |
 | `admin` | `10000000-0000-4000-8000-000000000002` |
 | `member` | `10000000-0000-4000-8000-000000000003` |
 | `viewer` | `10000000-0000-4000-8000-000000000004` |
 
-`owner` همه permissionها را دارد. `admin` همه را به‌جز `billing.manage` دارد. `member` خواندن سازمان و کار روی کاتالوگ و گفتگو را دارد. `viewer` فقط خواندن سازمان، کاتالوگ، گفتگو و صورتحساب را دارد. API این مجوزها را هنوز اعمال نمی‌کند.
+`owner` has every permission. `admin` has every permission except `billing.manage`. `member` can read the organization and work on the catalog and conversations. `viewer` can only read the organization, catalog, conversations, and billing. The API does not enforce these permissions yet.
 
-### گفتگو
+### Conversations
 
-`conversations`، `messages`، `message_attachments`، `message_citations`، `message_feedback`.
+`conversations`, `messages`, `message_attachments`, `message_citations`, `message_feedback`.
 
-`user_id` روی گفتگو و پیام اجباری است. `organization_id` برای خرید شخصی B2C خالی است و برای B2B پر می‌شود. پیام `assistant` و `tool` همان کاربر مالک گفتگو را نگه می‌دارد، نه یک هویت مدل. هیچ triggerای `organization_id` پیام را با گفتگو هم‌تراز نمی‌کند؛ این کار بعداً در مجوز برنامه است.
+`user_id` is required on a conversation and on a message. `organization_id` is empty for a personal B2C purchase and set for B2B. An `assistant` or `tool` message keeps the user who owns the conversation, not a model identity. No trigger aligns a message's `organization_id` with the conversation. That check belongs in application authorization later.
 
-### کاتالوگ
+### Catalog
 
-`products`، `product_variants`، `product_images`، `product_offers`، `product_embeddings`.
+`products`, `product_variants`, `product_images`, `product_offers`, `product_embeddings`.
 
-`products.organization_id` خالی برای رکورد پلتفرمی است که بعداً با مجوز صریح ساخته شود. جای محتوای scrapeشده نیست. قیمت در `product_offers.price_minor` و `currency` است.
+An empty `products.organization_id` is for a platform record created later with an explicit permission. It is not a place for scraped content. Price lives in `product_offers.price_minor` and `currency`.
 
-### حسابرسی و کار پس‌زمینه
+### Audit and background work
 
-`audit_logs`، `ai_usage_logs`، `background_job_records`.
+`audit_logs`, `ai_usage_logs`, `background_job_records`.
 
-فاز ۰۰ در این جدول‌ها چیزی نمی‌نویسد. هزینه مدل در `ai_usage_logs.cost_minor` است.
+Phase 00 writes nothing to these tables. Model cost lives in `ai_usage_logs.cost_minor`.
 
-## جدول‌های برنامه‌ریزی‌شده که هنوز مهاجرت نشده‌اند
+## Planned tables that are not migrated
 
-این نام‌ها طرح بعدی هستند و در پایگاه داده وجود ندارند:
+These names are the next design. They do not exist in the database:
 
-- ایجنت: `agents`، `agent_versions`
-- دانش: `knowledge_bases`، `knowledge_documents`، `knowledge_websites`، `knowledge_chunks`
-- جستجو: `searches`، `search_results`، `search_feedback`
-- اینستاگرام: `instagram_connections`، `instagram_reels`، `reel_analyses`
-- سرنخ: `leads`
-- صورتحساب: `plans`، `subscriptions`، `invoices`، `usage_counters`
-- ذخیره محصول توسط خریدار: `product_saves`
-- پیشنهاد: `recommendations`
+- Agents: `agents`, `agent_versions`
+- Knowledge: `knowledge_bases`, `knowledge_documents`, `knowledge_websites`, `knowledge_chunks`
+- Search: `searches`, `search_results`, `search_feedback`
+- Instagram: `instagram_connections`, `instagram_reels`, `reel_analyses`
+- Leads: `leads`
+- Billing: `plans`, `subscriptions`, `invoices`, `usage_counters`
+- A buyer saving a product: `product_saves`
+- Recommendations: `recommendations`
 
-تا وقتی این جدول‌ها مهاجرت نشوند، مسیر HTTP متناظرشان `501` است و داده‌ای برنمی‌گرداند.
+Until these tables are migrated, the matching HTTP routes are `501` and return no data.

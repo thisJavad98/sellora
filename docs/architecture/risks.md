@@ -1,27 +1,27 @@
-# ریسک‌های فنی
+# Technical risks
 
-این فهرست ریسک‌هایی است که فاز ۰۰ می‌شناسد و هنوز با کنترل محصول نبسته‌شان است.
+These are the risks phase 00 already names and has not closed with a product control.
 
-## تأخیر API متا
+## Meta API delay
 
-اتصال حساب حرفه‌ای مشتری به App Review و اغلب Business Verification وابسته است. تا تأیید Meta، کشف اینستاگرام فقط می‌تواند روی محتوای داوطلبانه، URL ارسال‌شده توسط کاربر، صفحه ایندکس‌شده مجاز، یا منبع دارای مجوز بماند. جایگزین کردن این تأخیر با scraping در محدوده محصول نیست و ریسک قطع دسترسی و نقض شرایط پلتفرم را اضافه می‌کند. ماتریس قابلیت باید پیش از نوشتن کلاینت Meta دوباره خوانده شود.
+Connecting a customer's professional account depends on App Review and, often, Business Verification. Until Meta approves that, Instagram discovery can stay only on content that is volunteered, a URL the user submits, an allowed indexed page, or a licensed source. Replacing that delay with scraping is outside the product scope and adds the risk of lost access and a breach of the platform terms. The capability matrix has to be read again before a Meta client is written.
 
-## قفل بعد embedding
+## Embedding lock-in
 
-`product_embeddings.embedding` الان `vector(1536)` است. این عدد پیش‌فرض موقت است، نه انتخاب مدل. با عوض شدن مدل، ستون، ایندکس بعدی، و همه ردیف‌ها باید از نو ساخته شوند. `embedding_model` و `embedding_version` برای همین تشخیص گذاشته شده‌اند. ایندکس نزدیک‌ترین همسایه عمداً ساخته نشده تا ایندکس روی بعد غلط، جستجو را واقعی نشان ندهد.
+`product_embeddings.embedding` is `vector(1536)` today. That number is a temporary default, not a model choice. When the model changes, the column, the later index, and every row have to be rebuilt. `embedding_model` and `embedding_version` exist so that change can be detected. The nearest-neighbor index is intentionally absent, so an index on the wrong dimension cannot make search look real.
 
-## محدودیت منطقه‌ای تأمین‌کننده
+## Provider region limits
 
-مدل گفتگو و embedding هنوز انتخاب نشده است. برخی تأمین‌کننده‌ها در برخی منطقه‌ها حساب، کلید، یا مسیر شبکه نمی‌دهند. این ریسک روی تأخیر پاسخ، محل پردازش داده مشتری، و امکان اجرای محلی اثر می‌گذارد. فاز ۰۰ هیچ کلید تأمین‌کننده‌ای ندارد و نباید یک تأمین‌کننده را در اسکیما سخت‌کد کند. نام مدل در ردیف مصرف و در ردیف embedding ذخیره می‌شود تا تعویض تأمین‌کننده داده قدیمی را گم نکند.
+The conversation model and the embedding model are not chosen yet. Some providers do not offer an account, a key, or a network path in some regions. That risk affects response latency, where customer data is processed, and whether a local run is possible. Phase 00 has no provider key and must not hard-code a provider into the schema. The model name is stored on the usage row and on the embedding row so a provider change does not lose the old data.
 
 ## Prompt injection
 
-پایگاه دانش، وب‌سایت، و متن Reel ورودی ناامن‌اند. متن بازیابی‌شده نباید دستور سیستم را عوض کند یا ابزار صورتحساب و داده مستأجر دیگر را صدا بزند. فاز ۰۰ مدلی صدا نمی‌زند، پس این کنترل وجود ندارد. وقتی اجرا ساخته شود، ابزارها باید اجازه صریح داشته باشند و متن بازیابی‌شده از دستور سیستم جدا بماند.
+A knowledge base, a website, and Reel text are untrusted input. Retrieved text must not change the system instruction or call a billing tool or another tenant's data. Phase 00 does not call a model, so this control does not exist. When a run is built, tools need an explicit allow, and retrieved text stays separate from the system instruction.
 
-## نشت مستأجر
+## Tenant leak
 
-RLS خاموش است و مجوز برنامه هنوز query مستأجر را اجرا نمی‌کند. امروز مسیرهای محصول ردیف برنمی‌گردانند. ریسک از اولین query واقعی شروع می‌شود: یک `WHERE` فراموش‌شده با همان اتصال پایگاه داده، سازمان دیگری را می‌خواند. گفتگوی B2C با `organization_id` خالی یک مرز دوم است و نباید با داده سازمان قاطی شود. ADR 0003 این ترتیب را ثبت کرده است.
+RLS is off, and application authorization does not yet run a tenant query. Today the product routes return no rows. The risk starts at the first real query: a forgotten `WHERE`, on the same database connection, reads another organization. A B2C conversation with an empty `organization_id` is a second boundary and must not be mixed with organization data. ADR 0003 records this order.
 
-## سوءاستفاده از هزینه
+## Cost abuse
 
-اجرای مدل و embedding بدون سهمیه می‌تواند هزینه را از کنترل خارج کند. جدول `ai_usage_logs` جای ثبت توکن و `cost_minor` است، ولی فاز ۰۰ نه مدلی صدا می‌زند و نه سقف را اعمال می‌کند. `GET /api/v1/usage` پاسخ `501` است. قبل از اولین تماس مدل، سقف سازمان و رد کردن اجرای بالای سقف باید سر راه همان تماس باشد، نه فقط در گزارش بعدی.
+A model run and an embedding run with no quota can take cost out of control. The `ai_usage_logs` table is the place to record tokens and `cost_minor`, but phase 00 neither calls a model nor enforces a cap. `GET /api/v1/usage` returns `501`. Before the first model call, the organization cap and the rejection of a run over that cap have to sit on the same path as the call, not only in a later report.

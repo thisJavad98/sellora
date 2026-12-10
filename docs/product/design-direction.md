@@ -1,43 +1,43 @@
-# جهت طراحی سلورا
+# Sellora design direction
 
-## گونه
+## Kind
 
-صفحه از گونهٔ نرم‌افزار است: `site-kind` و `page-type` هر دو `software`. محصول، دستیار خرید با هوش مصنوعی برای مردم و عامل فروش برای فروشگاه است.
+The page is a software page: `site-kind` and `page-type` are both `software`. The product is an AI shopping assistant for people and a sales agent for stores.
 
-## معامله
+## The pass
 
-این‌ها نتیجهٔ اولین معاملهٔ مهارت‌اند، نه سلیقه. بنیان‌گذار رنگ را تأیید نکرده است.
+These are the result of the skill's first pass, not a preference. The founder has not approved the color.
 
-- پالت: `cool-grey-cobalt`. زمینه `#eef0f3`، سطح `#e2e5ea`، مرکب `#0b0c0e`، تأکیدی `#1f2de6`. فام OKLCH رنگ تأکیدی حدود ۲۶۷ است و بیرون از بازهٔ بنفش و یاسی (حدود ۲۷۰ تا ۳۳۰) می‌ماند، پس پالت عوض نشد.
-- چرا به خرید و فروش می‌خورد: زمینهٔ سرد و نزدیک به سفید مثل کاغذ کاتالوگ خوانده می‌شود و آبی کبالت فقط قدم بعدی خریدار یا فروشگاه را نشان می‌دهد.
-- شعاع: `round`، چون محصول مصرفی است.
-- قلم: اولین جفت، Geist برای متن و Geist Mono برای تک‌فاصله.
-- قهرمان: `centred`. ناوبری `nav-centre`. پابرگ `footer-dark`. بستن `close-type`. دکمه `pill`. نشان `arc`.
-- اثر زنده، فقط یکی: `gradient-mesh` در پنجرهٔ قهرمان، با `speed` صفر و دانهٔ ۱۱، تا زمینه یک‌بار کشیده شود و نگه داشته شود.
-- زمینهٔ کارت، همان خانواده و بی‌حرکت: `painterly-landscape` با `drift` صفر و دانه‌های ۲۱ و ۳۴ و ۵۵، فقط روی سه گام بخش منابع.
-- لحظه، یکی: `line-carries-colour` روی بخش فروشگاه‌ها، با `from` برابر `base`. دانهٔ معامله `94090fbc`. صفحه هفت بخش دارد، پس یک لحظه کافی است.
-- زمینهٔ روشنِ خود مهارت (`sage`) فقط توکن کنار پالت است. رنگ صفحه همان پالت کبالت است و بنفش یا یاسی در رنگ‌های خود صفحه نیست.
+- Palette: `cool-grey-cobalt`. Ground `#eef0f3`, surface `#e2e5ea`, ink `#0b0c0e`, accent `#1f2de6`. The accent's OKLCH hue is about 267, outside the purple and lilac range (about 270 to 330), so the palette was not changed.
+- Why it fits buying and selling: a cool, near-white ground reads like catalog paper, and cobalt blue marks only the next step for the buyer or the store.
+- Radius: `round`, because the product is consumer-facing.
+- Type: the first pair, Geist for text and Geist Mono for monospace.
+- Hero: `centred`. Navigation `nav-centre`. Footer `footer-dark`. Close `close-type`. Button `pill`. Mark `arc`.
+- One live effect: `gradient-mesh` in the hero window, with `speed` zero and seed 11, so the ground is drawn once and held.
+- Card grounds, the same family and still: `painterly-landscape` with `drift` zero and seeds 21, 34, and 55, only on the three steps of the sources section.
+- One moment: `line-carries-colour` on the stores section, with `from` set to `base`. The pass seed is `94090fbc`. The page has seven sections, so one moment is enough.
+- The skill's own light ground (`sage`) is only a token beside the palette. The page color is the cobalt palette, and purple or lilac is not in the page's own colors.
 
-`bg-band` و `bg-mist` اعمال نشدند. آن دو کلاس محتوا را وسط می‌چینند و جعبهٔ بخش و پر شدن قاب را می‌شکنند. ریتم تیره فقط بخش فروشگاه‌ها و پابرگ است.
+`bg-band` and `bg-mist` were not applied. Those two classes center the content and break the section box and the frame fill. The dark rhythm is only the stores section and the footer.
 
-## پیشنهاد در برابر تأیید
+## Proposal versus approval
 
-پالت، قلم، قهرمان، اثر و لحظه پیشنهاد همین معامله‌اند. بنیان‌گذار هیچ‌کدام را تأیید نکرده است. شمار کاربر، درآمد، امتیاز، نظر، نشان مشتری و مبلغ پول ساخته نشده است. قیمت تأیید نشده است. نشانی خیابان، تلفن و شمارهٔ ثبت نیست. نامهٔ تماس، اگر بعداً لازم شد، باید روی `hello@sellora.example` بماند و روی صفحه چاپ نمی‌شود.
+The palette, type, hero, effect, and moment are proposals from this pass. The founder has approved none of them. No user count, revenue, score, review, customer logo, or sum of money was invented. Price is not approved. There is no street address, phone number, or registration number. A contact address, if one is needed later, stays on `hello@sellora.example` and is not printed on the page.
 
-## صفحه‌های ساخته‌شده
+## Pages that exist
 
-خانهٔ انگلیسی و فارسی، ویژگی‌ها، قیمت (سه نام طرح بدون مبلغ)، کسب‌وکار، درباره، تماس، پیش‌نویس حریم و شرایط، ورود و ثبت‌نام، و پوسته‌های گفتگو، کشف، ذخیره‌شده، تنظیمات، نمای فروشگاه و مدیر. جزئیات حالت‌ها در `mvp-screens.md` است.
+English and Persian home, features, pricing (three plan names and no amount), business, about, contact, privacy and terms drafts, login and register, and the shells for chat, discover, saved, settings, the store view, and admin. State details are in `mvp-screens.md`.
 
-کنش اصلی همهٔ جاهای مجاز: «شروع یک گفتگو» به مسیر ثبت‌نام. کنش دوم: «دیدن محصول» به بخش گفتگو در همان صفحه.
+The primary action everywhere it is allowed: "Start a conversation", which goes to register. The secondary action: "See the product", which goes to the conversation section on the same page.
 
-## دروازه
+## Gate
 
-نشانی بررسی‌شده: `http://localhost:3000/en`.
+Checked address: `http://localhost:3000/en`.
 
 ```
 GATE: ERROR (consistency.mjs could not walk 1440, 390)
 ```
 
-رندرر کروم در میانهٔ راه رفتن صفحه از بین رفت (`Inspector.detached` با دلیل `Render process gone`) و سوکت CDP با کد ۱۰۰۶ بسته شد. دورهای مهارت هنوز بازند (۰ از ۳، چون خطا دور حساب نشد). هیچ FAIL ثبت‌شده‌ای از صفحه نماند، چون عرض‌های ۱۴۴۰ و ۳۹۰ راه نرفتند.
+The Chrome renderer died while walking the page (`Inspector.detached` with reason `Render process gone`) and the CDP socket closed with code 1006. The skill's rounds are still open (0 of 3, because an error did not count as a round). No FAIL from the page was recorded, because the 1440 and 390 widths were not walked.
 
-یک بررسی دوباره فقط روی همان دو عرض هم با `CDP socket closed` ناتمام ماند. بارگذاری سادهٔ headless صفحه را می‌بیند و مسیرها پاسخ ۲۰۰ می‌دهند. این خطا محیطیِ کروم است، نه رد شدن طراحی. `share.jpg` ساخته نشده است.
+A second check of only those two widths also stopped unfinished with `CDP socket closed`. A plain headless load sees the page, and the routes return 200. This is a Chrome environment error, not a design rejection. `share.jpg` was not produced.

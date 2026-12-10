@@ -1,35 +1,35 @@
-# صفحه‌های نسخهٔ اول
+# First-version screens
 
-هر مسیر برای `en` (چپ‌به‌راست) و `fa` (راست‌به‌چپ) ساخته شده است. خانه در HTML سرور رندر می‌شود.
+Every route exists for `en` (left to right) and `fa` (right to left). The home page is rendered as HTML on the server.
 
-## بازاریابی
+## Marketing
 
-| مسیر | چه هست | چه نیست |
+| Route | What it is | What it is not |
 | --- | --- | --- |
-| `/` خانه | قهرمان، قاب گفتگو با دو کارت (یکی پیوند منبع، یکی قیمت نامعلوم)، سه گام، بخش فروشگاه، پرسش‌ها | شمار جعلی، قیمت، لوگو مشتری |
-| `/features` | همان دستگاه بصری، کوتاه‌تر | سنجهٔ ساختگی |
-| `/pricing` | سه نام: شخصی، فروشگاه، شرکت. مبلغ با پایلوت قطعی می‌شود و هنوز قیمت‌گذاری نشده | هیچ مبلغی |
-| `/business` | کاتالوگ، دانش، گفتگو، سرنخ | کد ویجتی که کار کند |
-| `/about` | توضیح محصول | نشانی و شمارهٔ ثبت |
-| `/contact` | فرم با برچسب. ارسال وصل نیست و خطا یا جملهٔ قطع‌بودن نشان می‌دهد | پیام موفقیت جعلی |
-| `/privacy` و `/terms` | پیش‌نویس، با برچسب پیش‌نویس | متن حقوقی نهایی |
-| `/login` و `/register` | فرم با برچسب و خطای فیلد. API وصل نیست | ساخت حساب جعلی |
+| `/` home | Hero, a conversation frame with two cards (one source link, one unknown price), three steps, a stores section, questions | Fake counts, a price, a customer logo |
+| `/features` | The same visual system, shorter | A made-up metric |
+| `/pricing` | Three names: personal, store, company. The amount is settled with a pilot and is not priced yet | Any amount |
+| `/business` | Catalog, knowledge, conversations, leads | A widget snippet that works |
+| `/about` | A description of the product | An address or a registration number |
+| `/contact` | A labeled form. Submit is not wired and shows an error or a sentence that it is disconnected | A fake success message |
+| `/privacy` and `/terms` | Drafts, labeled as drafts | Final legal text |
+| `/login` and `/register` | A labeled form and a field error. The API is not connected | A fake account |
 
-## پوستهٔ محصول
+## Product shell
 
-همه دکمهٔ حالت دارند: بارگذاری، خالی، خطا. گفتگو و تنظیمات و صف‌ها یک حالت نمونه هم دارند.
+Every shell has state controls: loading, empty, error. Chat, settings, and the queues also have one sample state.
 
-| مسیر | حالت پیش‌فرض | ساخته نشده |
+| Route | Default state | Not built |
 | --- | --- | --- |
-| `/chat` | یک نوبت کاربر، یک نوبت دستیار، دو کارت. یکی پیوند منبع دارد و دیگری قیمت نامعلوم است. جملهٔ رابط می‌گوید پاسخ زنده وصل نیست | جریان پاسخ، اتصال API |
-| `/discover` | خالی | فهرست واقعی کالا |
-| `/saved` | خالی | ذخیرهٔ واقعی |
-| `/settings` | فرم نمونه. ذخیره وصل نیست | حساب و ترجیح ماندگار روی سرور |
-| `/business/overview` | جملهٔ خالی به‌اضافهٔ صف با چهار صفر: کاتالوگ، دانش، گفتگو، سرنخ | نمودار و عدد واقعی |
-| `/admin` | همان شکل صف با صفر | دادهٔ مدیر |
+| `/chat` | One user turn, one assistant turn, two cards. One has a source link and the other has an unknown price. The interface says a live reply is not connected | A response stream, an API connection |
+| `/discover` | Empty | A real product list |
+| `/saved` | Empty | A real save |
+| `/settings` | A sample form. Save is not connected | An account and preferences that persist on the server |
+| `/business/overview` | An empty sentence plus a queue of four zeros: catalog, knowledge, conversations, leads | A chart and a real number |
+| `/admin` | The same queue shape, with zeros | Admin data |
 
-پوسته‌ها متغیرهای رنگ معامله‌شده را به کار می‌برند. کلید روشن و تیره فقط داخل پوسته است و در `localStorage` با کلید `sellora-theme` می‌ماند. این کلید روی صفحهٔ بازاریابی پالت را عوض نمی‌کند.
+The shells use the agreed color variables. The light and dark switch lives only inside the shell and stays in `localStorage` under the key `sellora-theme`. That key does not change the palette on a marketing page.
 
-## هنوز ساخته نشده
+## Still not built
 
-پخش زندهٔ پاسخ، نشست، قیمت تأییدشده، جاسازی ویجت، و خواندن واقعی وب‌سایت یا کاتالوگ یا ریلز.
+A live response stream, a session, an approved price, a widget embed, and a real read of a website, a catalog, or a Reel.

@@ -1,10 +1,10 @@
-# ماتریس قابلیت اینستاگرام
+# Instagram capability matrix
 
-تاریخ بررسی مستند عمومی Meta: 2026-12-10.
+Public Meta documentation reviewed: 2026-12-10.
 
-این ماتریس بر اساس مستند عمومی Instagram Platform در همان تاریخ است و باید پیش از هر پیاده‌سازی دوباره خوانده شود. Meta این API را عوض می‌کند. فاز ۰۰ هیچ تماسی با Meta نمی‌زند و مسیرهای HTTP اینستاگرام `501` هستند.
+This matrix is based on the public Instagram Platform documentation as of that date and has to be read again before any implementation. Meta changes this API. Phase 00 makes no call to Meta, and the Instagram HTTP routes are `501`.
 
-منبع‌هایی که در این تاریخ دیده شدند:
+Sources seen on that date:
 
 - [Instagram Platform overview](https://developers.facebook.com/documentation/instagram-platform/overview)
 - [Instagram Public Content Access](https://developers.facebook.com/docs/features-reference/instagram-public-content-access/)
@@ -12,43 +12,43 @@
 - [IG Hashtag Recent Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-hashtag/recent-media)
 - [IG Hashtag Top Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-hashtag/top-media)
 
-مسیر OAuth و نام endpoint تبادل توکن در این بررسی تأیید نشد و اینجا ساخته نشده است.
+The OAuth path and the token-exchange endpoint name were not confirmed in this review and are not invented here.
 
-جستجوی نامحدود Reel و جستجوی کاتالوگ سراسری API آزاد نیستند. Hashtag Search رسمی هم API نامحدود کشف محصول نیست.
+An unlimited Reel search and a global catalog search are not free APIs. Official Hashtag Search is not an unlimited product-discovery API either.
 
-## وضعیت‌ها
+## Statuses
 
-`supported` یعنی جهت محصول مجاز است. `limited` یعنی فقط داخل قید نوشته‌شده مجاز است. `unsupported` یعنی Sellora آن را نمی‌سازد. هیچ ردیف، حتی `supported`، در فاز ۰۰ پیاده نشده است.
+`supported` means the product direction is allowed. `limited` means it is allowed only inside the constraint written here. `unsupported` means Sellora does not build it. No row, including `supported`, is implemented in phase 00.
 
-| قابلیت | وضعیت | قید |
+| Capability | Status | Constraint |
 | --- | --- | --- |
-| محتوای که کسب‌وکار داوطلبانه به Sellora می‌دهد | supported | جهت مجاز. آپلود و نگهداری ساخته نشده است. |
-| API رسمی Meta برای حساب حرفه‌ای متصل، با permission تأییدشده | limited | فقط داده همان حساب، بعد از App Review جایی که Advanced Access لازم است. سه چیدمان در مستند overview هست: Instagram API with Unified Login، Instagram API with Instagram Login، و Instagram API with Facebook Login. Standard Access برای حساب‌هایی است که نقش روی خود app دارند. حساب مشتری بیرون از آن نقش به Advanced Access، App Review، و در صورت نیاز Business Verification احتیاج دارد. |
-| رسانه متعلق به همان حساب متصل از API رسمی | limited | overview انتشار محتوا، دیدگاه، و پیام را برای حساب حرفه‌ای توصیف می‌کند. Sellora آن را صدا نمی‌زند. permission دقیق هر endpoint باید دوباره از مرجع همان روز خوانده شود. |
-| URL ریل که کاربر یا کسب‌وکار خودش ارسال می‌کند | limited | فقط همان URL ارسال‌شده. این مجوز crawl اینستاگرام یا تبدیل لینک به جستجوی کاتالوگ نیست. دریافت URL ساخته نشده است. |
-| صفحه عمومی که موتور جستجو ایندکس کرده | limited | API متا نیست. مجوز، انتساب، و شرایط منبع جدا لازم است. ساخته نشده است. |
-| منبع داده‌ای که قرارداد مجوز دارد | limited | بدون قرارداد مجاز نیست. ساخته نشده است. |
-| Product tagging طبق جدول overview | limited | همان جدول، برای Unified Login و Facebook Login آن را supported و برای Instagram Login آن را not supported نوشته است. برای کشف محصول Sellora کافی نیست و پیاده نمی‌شود تا مستند دوباره تأیید شود. |
-| Hashtag Search به‌عنوان جستجوی نامحدود Reel یا محصول | unsupported | API نامحدود نیست. |
-| استفاده از Hashtag Search رسمی برای کشف خرید عمومی | unsupported | خارج از allowed usage مستندشده است. جزئیات زیر را ببینید. |
-| جستجوی کاتالوگ سراسری Reel | unsupported | چنین API آزادی در این بررسی به‌عنوان قابلیت کشف محصول تأیید نشد و در محدوده Sellora نیست. |
-| scraping، دور زدن login، دور زدن CAPTCHA، دور زدن کنترل anti-bot | unsupported | خارج از محدوده محصول است. |
+| Content a business voluntarily gives to Sellora | supported | The direction is allowed. Upload and storage are not built. |
+| The official Meta API for a connected professional account, with an approved permission | limited | Only that account's data, after App Review where Advanced Access is required. The overview documents three layouts: Instagram API with Unified Login, Instagram API with Instagram Login, and Instagram API with Facebook Login. Standard Access is for accounts that have a role on the app itself. A customer account outside that role needs Advanced Access, App Review, and Business Verification when required. |
+| Media that belongs to the same connected account, from the official API | limited | The overview describes publishing, insights, and messaging for a professional account. Sellora does not call it. The exact permission for each endpoint has to be read again from that day's reference. |
+| A Reel URL that the user or the business submits | limited | Only that submitted URL. This is not permission to crawl Instagram or to turn a link into a catalog search. URL intake is not built. |
+| A public page a search engine has indexed | limited | This is not a Meta API. Permission, attribution, and the source's own terms are required separately. Not built. |
+| A data source that has a license contract | limited | Not allowed without a contract. Not built. |
+| Product tagging as described in the overview table | limited | That same table marks it supported for Unified Login and Facebook Login, and not supported for Instagram Login. It is not enough for Sellora product discovery and is not implemented until the documentation is confirmed again. |
+| Hashtag Search as an unlimited Reel or product search | unsupported | The API is not unlimited. |
+| Using official Hashtag Search for public shopping discovery | unsupported | Outside the documented allowed usage. See below. |
+| A global Reel catalog search | unsupported | This review did not confirm such a free API as a product-discovery capability, and it is outside Sellora's scope. |
+| Scraping, bypassing login, bypassing CAPTCHA, bypassing anti-bot controls | unsupported | Outside the product scope. |
 
-## Hashtag Search چه هست و چه نیست
+## What Hashtag Search is and is not
 
-مستند ۲۰۲۶-۱۲-۱۰ این قیدها را دارد:
+The 2026-12-10 documentation has these constraints:
 
-- روی Unified Login و Facebook Login در جدول overview با برچسب Supported آمده و روی Instagram Login با برچسب Not supported.
-- feature لازم `Instagram Public Content Access` است و پیش از داده زنده به App Review نیاز دارد. در صفحه feature، Business Verification و امکان قرارداد اضافه هم ذکر شده است.
-- permission ذکرشده برای این مسیرها `instagram_basic` است. اگر نقش Page از راه Business Manager داده شده باشد، یکی از `ads_management`، `business_management`، یا `pages_read_engagement` هم لازم است.
-- allowed usage نوشتاری Meta برای این feature محدود به کمپین هشتگ خود کسب‌وکار، احساسات عمومی حول برند، شناسایی شرکت‌کننده مسابقه، پشتیبانی مشتری، شناخت مخاطب، و تحلیل تجمیعی است. کشف کالای فروشگاه‌های دیگر داخل این فهرست نیست.
-- `GET /ig_hashtag_search` شناسه یک هشتگ را می‌دهد. سقف مستند: ۳۰ هشتگ یکتا در ۷ روز. هشتگ حساس خطای عمومی می‌دهد.
-- `GET /<IG_HASHTAG_ID>/recent_media` عکس و ویدیوی عمومی را برمی‌گرداند، فقط حدود ۲۴ ساعت اخیر، بدون تبلیغ، حداکثر ۵۰ مورد در صفحه، و بدون فیلد `username`.
-- `GET /<IG_HASHTAG_ID>/top_media` رسانه محبوب همان هشتگ است. صفحه همان تاریخ می‌گوید از ۱۶ فوریه ۲۰۲۷ سقف ۲۰۰ نتیجه دارد و Reel را کنار عکس و carousel می‌آورد. این تغییر، جستجوی آزاد Reel نمی‌سازد.
-- هشدار `media_url` می‌گوید برای بعضی ویدیوها و Reelهایی که صاحبشان دانلود را بسته، این فیلد حذف می‌شود. وجود این هشدار به معنی API جستجوی Reel برای Sellora نیست.
+- The overview table marks it Supported on Unified Login and Facebook Login, and Not supported on Instagram Login.
+- The required feature is `Instagram Public Content Access`, and it needs App Review before live data. The feature page also mentions Business Verification and a possible extra contract.
+- The permission named for these routes is `instagram_basic`. If a Page role is granted through Business Manager, one of `ads_management`, `business_management`, or `pages_read_engagement` is also required.
+- Meta's written allowed usage for this feature is limited to the business's own hashtag campaign, public sentiment around the brand, identifying a contest participant, customer support, understanding an audience, and aggregate analysis. Discovering products from other stores is not on that list.
+- `GET /ig_hashtag_search` returns the identifier of one hashtag. Documented cap: 30 unique hashtags in 7 days. A sensitive hashtag returns a generic error.
+- `GET /<IG_HASHTAG_ID>/recent_media` returns public photos and videos, only from about the last 24 hours, with no ads, at most 50 items per page, and without a `username` field.
+- `GET /<IG_HASHTAG_ID>/top_media` is the popular media for that hashtag. The page from that date says that from 16 February 2027 the cap is 200 results and that it includes Reels alongside photos and carousels. That change does not create a free Reel search.
+- The `media_url` warning says the field is omitted for some videos and Reels whose owner has disabled download. That warning does not mean Sellora has a Reel search API.
 
-نتیجه برای محصول: Hashtag Search را به‌عنوان موتور کشف کالا یا جستجوی سراسری Reel ثبت نمی‌کنیم. اگر روزی یک کسب‌وکار متصل بخواهد هشتگ کمپین خودش را ببیند، آن درخواست جداگانه است و باز هم به App Review، allowed usage، و بازخوانی مستند وابسته است.
+Product consequence: Hashtag Search is not recorded as a product-discovery engine or as a global Reel search. If a connected business later wants to see its own campaign hashtag, that is a separate request and still depends on App Review, allowed usage, and reading the documentation again.
 
-## وابستگی App Review
+## App Review dependency
 
-هر قابلیت رسمی که به حساب حرفه‌ای مشتری خدمت بدهد به App Review برای Advanced Access وابسته است. تأخیر یا رد Meta قابلیت را از `limited` به قابل‌استفاده تبدیل نمی‌کند. تا آن تأیید، پیاده‌سازی نباید با scrape جایگزین شود.
+Every official capability that serves a customer's professional account depends on App Review for Advanced Access. A delay or a rejection from Meta does not turn a `limited` capability into something that can be used. Until that approval, the implementation must not be replaced with a scrape.

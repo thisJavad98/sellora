@@ -1,30 +1,30 @@
-# ADR 0003: جداسازی مستأجر
+# ADR 0003: Tenant isolation
 
-- وضعیت: پذیرفته‌شده
-- تاریخ: 2026-12-10
+- Status: accepted
+- Date: 2026-12-10
 
-## زمینه
+## Context
 
-داده B2B به `organization_id` تعلق دارد. گفتگوی شخصی B2C `organization_id` خالی دارد و `user_id` اجباری است. نشت یک سازمان به سازمان دیگر، یا نشت داده سازمان به خریدار شخصی، خطای امنیتی محصول است.
+B2B data belongs to an `organization_id`. A personal B2C conversation has an empty `organization_id` and a required `user_id`. Leaking one organization into another, or leaking organization data to a personal buyer, is a product security failure.
 
-Row Level Security در PostgreSQL این مرز را نزدیک داده اعمال می‌کند، ولی فقط وقتی policy درست و تست‌شده باشد. policy اشتباه یا غیرفعال، احساس امنیت می‌دهد بدون اینکه جلوی خواندن را بگیرد.
+Row Level Security in PostgreSQL enforces that boundary close to the data, but only when the policy is correct and tested. A wrong or inactive policy feels safe without stopping a read.
 
-## تصمیم
+## Decision
 
-فاز ۰۰ جداسازی را به مجوز برنامه موکول می‌کند و RLS را روشن نمی‌کند.
+Phase 00 defers isolation to application authorization and does not turn RLS on.
 
-- مهاجرت‌ها `ENABLE ROW LEVEL SECURITY` ندارند و policy نمی‌سازند.
-- کامنت SQL صریحاً می‌گوید RLS گام بعدی است و فعال نیست.
-- نقش‌های `owner`، `admin`، `member` و `viewer` با UUID پایدار seed شده‌اند تا قرارداد مجوز از همین حالا ثابت باشد. API آن‌ها را اعمال نمی‌کند.
-- هر query بعدی که داده مستأجر را می‌خواند باید `organization_id` یا مالک `user_id` را در شرط خودش داشته باشد. تکیه بر «اتصال پایگاه داده فقط از برنامه است» کافی نیست، چون یک query فراموش‌شده همان اتصال را دارد.
-- RLS وقتی اضافه می‌شود که policy هر جدول مستأجر، نقش برنامه، و تست مثبت و منفی با هم مرور شده باشند. تا آن روز مستند و اسکیما نباید بگویند RLS فعال است.
+- Migrations do not `ENABLE ROW LEVEL SECURITY` and do not create policies.
+- A SQL comment says explicitly that RLS is the next step and is not enabled.
+- The roles `owner`, `admin`, `member`, and `viewer` are seeded with stable UUIDs so the authorization contract is fixed from now. The API does not enforce them.
+- Every later query that reads tenant data must include `organization_id`, or the owning `user_id`, in its own predicate. "The database connection only comes from the application" is not enough, because a forgotten query uses that same connection.
+- RLS is added when the policy for every tenant table, the application role, and positive and negative tests have been reviewed together. Until that day, the docs and the schema must not say RLS is active.
 
-## چرا اول مجوز برنامه
+## Why application authorization comes first
 
-اسکیمای فاز ۰۰ هنوز جدول ایجنت، دانش، جستجو، اینستاگرام، سرنخ و صورتحساب را ندارد. نوشتن policy قبل از شکل نهایی این جدول‌ها policy مرده می‌سازد. مسیرهای محصول هم هنوز داده برنمی‌گردانند، پس سطح حمله فعلی نوشتن query نیست. هزینه اشتباه در policy بالاتر از به تعویق انداختن آن است، به شرطی که غیرفعال بودنش پنهان نشود.
+The phase 00 schema does not yet have tables for agents, knowledge, search, Instagram, leads, or billing. Writing policies before those tables have their final shape produces dead policy. Product routes do not return data yet, so the current attack surface is not query writing. The cost of a wrong policy is higher than the cost of postponing it, as long as the fact that it is off stays visible.
 
-## پیامد
+## Consequences
 
-- تا پیاده‌سازی مجوز، هیچ مسیر محصولی نباید ردیف مستأجر را برگرداند. وضعیت فعلی همین است: آن مسیرها `501` هستند.
-- اتصال محلی Compose با `sslmode=disable` فقط برای شبکه Docker است. محیط واقعی به TLS نیاز دارد و این اتصال به‌تنهایی مرز مستأجر نیست.
-- فعال‌کردن RLS بدون تست، این ADR را نقض می‌کند.
+- Until authorization is implemented, no product route may return a tenant row. That is the current state: those routes are `501`.
+- The local Compose connection uses `sslmode=disable` only for the Docker network. A real environment needs TLS, and that connection is not itself a tenant boundary.
+- Turning RLS on without tests violates this ADR.

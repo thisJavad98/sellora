@@ -1,21 +1,21 @@
-# ADR 0001: Modular Monolith
+# ADR 0001: Modular monolith
 
-- وضعیت: پذیرفته‌شده
-- تاریخ: 2026-12-10
+- Status: accepted
+- Date: 2026-12-10
 
-## زمینه
+## Context
 
-Sellora هم‌زمان دستیار خرید B2C و ایجنت فروش B2B است. دامنه‌ها به هم وابسته‌اند: گفتگو به کاتالوگ، دانش، و صورتحساب وصل است. شکستن این مرزها به سرویس جدا در فاز ۰۰ هزینه شبکه، استقرار، و سازگاری داده می‌سازد، بدون اینکه بار محصول به آن رسیده باشد.
+Sellora is a B2C shopping assistant and a B2B sales agent at the same time. The domains depend on each other: a conversation connects to the catalog, knowledge, and billing. Splitting those boundaries into separate services in phase 00 would add network, deployment, and data-consistency cost before the product load requires it.
 
-## تصمیم
+## Decision
 
-سیستم یک Modular Monolith است. یک ماژول Go در `apps/api` فرایندهای `cmd/api`، `cmd/worker` و `cmd/migrate` را می‌سازد. هر دامنه بسته خودش را در `internal` دارد و فقط از راه interface سرویس و مخزن با بقیه حرف می‌زند. PostgreSQL و Redis زیرساخت مشترک‌اند. صف داخل همان برنامه با Asynq است.
+The system is a modular monolith. One Go module in `apps/api` builds the `cmd/api`, `cmd/worker`, and `cmd/migrate` processes. Each domain has its own package under `internal` and talks to the others only through service and repository interfaces. PostgreSQL and Redis are shared infrastructure. The queue lives in the same program, using Asynq.
 
-سرویس شبکه جدا، Kubernetes، و Kafka در این فاز ممنوع‌اند.
+Separate network services, Kubernetes, and Kafka are out of scope for this phase.
 
-## پیامد
+## Consequences
 
-- استقرار محلی با یک image و دو فرمان (`api` و `worker`) انجام می‌شود.
-- تراکنش پایگاه داده داخل یک فرایند می‌ماند.
-- مرز دامنه باید در بازبینی کد حفظ شود، چون کامپایلر به‌تنهایی جلوی وابستگی شلخته را نمی‌گیرد.
-- اگر روزی یک دامنه باید جدا شود، بسته و جدول‌هایش نقطه شروع‌اند، نه یک بازنویسی از microservice.
+- Local deployment is one image and two commands (`api` and `worker`).
+- A database transaction stays inside one process.
+- Domain boundaries have to be kept in code review, because the compiler alone does not stop a sloppy import.
+- If a domain has to split out later, its package and tables are the starting point, not a rewrite into microservices.

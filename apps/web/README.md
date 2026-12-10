@@ -1,10 +1,10 @@
-# وب سلورا
+# Sellora web
 
-صفحهٔ بازاریابی و پوسته‌های برنامه. سرور Next.js است و خروجی ایستا (`output: 'export'`) ندارد، چون نشست و جریان پاسخ بعداً به سرور نیاز دارند.
+Marketing pages and application shells. This is a Next.js server. It does not use a static export (`output: 'export'`), because sessions and response streaming will need the server later.
 
-## اجرا
+## Run
 
-Node باید ۲۲ یا جدیدتر باشد. پوستهٔ پیش‌فرض این ماشین ۲۰ است.
+Node must be 22 or newer. The default shell on this machine is 20.
 
 ```bash
 source ~/.nvm/nvm.sh
@@ -13,22 +13,22 @@ npm install
 npm run dev
 ```
 
-خانهٔ انگلیسی: [http://localhost:3000/en](http://localhost:3000/en)
+English home: [http://localhost:3000/en](http://localhost:3000/en)
 
-خانهٔ فارسی: [http://localhost:3000/fa](http://localhost:3000/fa)
+Persian home: [http://localhost:3000/fa](http://localhost:3000/fa)
 
-`npm run build` و `npm run typecheck` و `npm run lint` هم هستند. تصویر داکر همین پوشه را روی درگاه ۳۰۰۰، با کاربر غیرریشه، می‌سازد و اجرا می‌کند. `docker-compose.yml` را این پوشه عوض نمی‌کند.
+`npm run build`, `npm run typecheck`, and `npm run lint` are available. The Docker image builds and runs this directory on port 3000 as a non-root user. This directory does not change `docker-compose.yml`.
 
-## دروازه
+## Gate
 
-نشانی‌ای که مهارت بررسی کرد: `http://localhost:3000/en`.
+The address the skill checked: `http://localhost:3000/en`.
 
 ```
 GATE: ERROR (consistency.mjs could not walk 1440, 390)
 ```
 
-رندرر کروم وسط بررسی از بین رفت. مهارت گفت همان بررسی دوباره اجرا نشود.
+The Chrome renderer died during the check. The skill said not to run that same check again.
 
-## رنگ
+## Color
 
-پالت `cool-grey-cobalt` پیشنهاد اولین معاملهٔ مهارت است. بنیان‌گذار آن را تأیید نکرده است. بنفش و یاسی در رنگ‌های خود صفحه نیست. جزئیات در `docs/product/design-direction.md`.
+The `cool-grey-cobalt` palette is the proposal from the skill's first pass. The founder has not approved it. The page's own colors do not include purple or lilac. Details are in `docs/product/design-direction.md`.

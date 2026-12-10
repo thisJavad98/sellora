@@ -1,36 +1,36 @@
-# خط مبنای امنیت فاز ۰۰
+# Phase 00 security baseline
 
-این فاز زیرساخت را طوری می‌چیند که مسیر بعدی مجبور به دور زدن یک موفقیت جعلی نباشد. کنترل‌های محصول هنوز ساخته نشده‌اند.
+This phase lays the infrastructure out so the next path does not have to route around a fake success. The product controls are not built yet.
 
 ## Cookie
 
-نشست آینده cookie به نام `sellora_session` است. ویژگی‌های برنامه‌ریزی‌شده: `HttpOnly`، `SameSite=Lax`، و `Secure` وقتی `APP_ENV` توسعه محلی نیست. مقدار خام cookie در پایگاه داده ذخیره نمی‌شود؛ ستون `sessions.token_hash` برای هش آن است.
+The future session cookie is named `sellora_session`. Planned attributes: `HttpOnly`, `SameSite=Lax`, and `Secure` when `APP_ENV` is not local development. The raw cookie value is not stored in the database. The `sessions.token_hash` column is for its hash.
 
-فاز ۰۰ هیچ `Set-Cookie` نمی‌فرستد و هدر `Authorization` را قبول نمی‌کند. `POST /api/v1/auth/login` پاسخ `501` می‌دهد.
+Phase 00 sends no `Set-Cookie` and does not accept an `Authorization` header. `POST /api/v1/auth/login` returns `501`.
 
 ## CORS
 
-`CORS_ALLOWED_ORIGINS` فهرست جداشده با ویرگول است. مبدأ صریح در پاسخ تکرار می‌شود و `Access-Control-Allow-Credentials: true` فقط برای همان مبدأ است. اگر مقدار `*` باشد، پاسخ `Access-Control-Allow-Origin: *` می‌دهد و هدر credential نمی‌گذارد. ترکیب `*` با credential ممنوع است. فهرست خالی یعنی مرورگر متقاطع مجاز نیست.
+`CORS_ALLOWED_ORIGINS` is a comma-separated list. An explicit origin is echoed in the response, and `Access-Control-Allow-Credentials: true` is set only for that origin. If the value is `*`, the response sends `Access-Control-Allow-Origin: *` and does not send the credentials header. Combining `*` with credentials is forbidden. An empty list means a cross-origin browser is not allowed.
 
 ## SSRF
 
-در فاز ۰۰ کلاینت HTTP خروجی وجود ندارد. مسیر وب‌سایت پایگاه دانش و وارد کردن Reel هیچ URLی را نمی‌گیرند. به همین دلیل کنترل SSRF هنوز موضوع این فاز نیست و نباید فرض شود که وجود دارد.
+Phase 00 has no outbound HTTP client. The knowledge-base website route and the Reel import route accept no URL. The SSRF control is therefore not a subject of this phase, and it must not be assumed to exist.
 
-وقتی `website_ingestion` یا دریافت Reel ساخته شود، باید این‌ها را داشته باشد: فهرست میزبان مجاز، رد آدرس link-local و metadata، رد redirect به شبکه داخلی، و timeout. تا آن روز job مربوطه handler ندارد.
+When `website_ingestion` or Reel intake is built, it has to have all of these: an allowlist of hosts, rejection of link-local and metadata addresses, rejection of a redirect into an internal network, and a timeout. Until that day the related job has no handler.
 
-## رازها
+## Secrets
 
-رمز و کلید در مخزن commit نمی‌شوند. `.env.example` فقط پیش‌فرض محلی است، از جمله رمز `sellora` برای PostgreSQL روی ماشین توسعه. فایل `.env` از قبل در `.gitignore` است. لاگ شروع فرایند وجود `DATABASE_URL` و `REDIS_URL` را می‌گوید و خود رشته اتصال را نمی‌نویسد. بدنه `503` آمادگی هم DSN را تکرار نمی‌کند.
+Passwords and keys are not committed. `.env.example` holds only local defaults, including the password `sellora` for PostgreSQL on a development machine. `.env` is already in `.gitignore`. The process start log reports whether `DATABASE_URL` and `REDIS_URL` are set and does not write the connection string itself. The `503` readiness body does not repeat the DSN either.
 
-`sslmode=disable` در Compose فقط برای شبکه داخلی Docker است. استقرار واقعی باید TLS داشته باشد.
+`sslmode=disable` in Compose is only for the Docker internal network. A real deployment needs TLS.
 
-## آنچه انجام نشده
+## What is not done
 
-- احراز هویت و مجوز، از جمله اعمال نقش‌های seedشده
+- Authentication and authorization, including enforcement of the seeded roles
 - Row Level Security
-- محدودیت نرخ و سهمیه هزینه مدل
-- رمزنگاری ستون توکن اینستاگرام، چون توکنی ذخیره نمی‌شود
-- مدیریت راز بیرون از متغیر محیط
-- محافظت در برابر prompt injection
-- آزمون نفوذ
-- دریافت امن URL و کنترل SSRF
+- Rate limits and a model-cost quota
+- Encryption of an Instagram token column, because no token is stored
+- Secret management outside environment variables
+- Protection against prompt injection
+- A penetration test
+- Safe URL intake and the SSRF control

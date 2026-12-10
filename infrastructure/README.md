@@ -1,19 +1,19 @@
-# زیرساخت محلی
+# Local infrastructure
 
-فاز ۰۰ با Docker Compose در ریشه مخزن بالا می‌آید. سرویس جداگانه‌ای بیرون از همین ترکیب وجود ندارد.
+Phase 00 comes up with Docker Compose at the repository root. There is no separate service outside this composition.
 
-| سرویس | تصویر | نقش |
+| Service | Image | Role |
 | --- | --- | --- |
-| `postgres` | `pgvector/pgvector:pg16` | پایگاه `sellora`، کاربر `sellora`، پورت `5432` |
-| `redis` | `redis:7-alpine` | صف Asynq، پورت `6379` |
-| `migrate` | image ساخته‌شده از `apps/api/Dockerfile` | `migrate up` و سپس خروج |
-| `api` | همان image | فرایند HTTP روی پورت `8080` |
-| `worker` | همان image با entrypoint جدا | اتصال به Redis و انتظار، بدون handler |
+| `postgres` | `pgvector/pgvector:pg16` | Database `sellora`, user `sellora`, port `5432` |
+| `redis` | `redis:7-alpine` | Asynq queue, port `6379` |
+| `migrate` | image built from `apps/api/Dockerfile` | `migrate up`, then exit |
+| `api` | the same image | HTTP process on port `8080` |
+| `worker` | the same image with a separate entrypoint | Connects to Redis and waits, with no handlers |
 
-رمز PostgreSQL از `POSTGRES_PASSWORD` می‌آید و پیش‌فرض محلی آن `sellora` است. این پیش‌فرض راز تولید نیست. `DATABASE_URL` داخل Compose از `sslmode=disable` استفاده می‌کند چون اتصال فقط روی شبکه Compose است.
+The PostgreSQL password comes from `POSTGRES_PASSWORD`. The local default is `sellora`. That default is not a production secret. `DATABASE_URL` inside Compose uses `sslmode=disable` because the connection stays on the Compose network.
 
-Dockerfile چندمرحله‌ای است و باینری نهایی با کاربر `nonroot` در تصویر distroless اجرا می‌شود. مهاجرت‌ها داخل باینری `migrate` هستند.
+The Dockerfile is multi-stage. The final binary runs as the `nonroot` user in a distroless image. Migrations are embedded in the `migrate` binary.
 
-Row Level Security در این پایگاه فعال نیست. جزئیات در `docs/adr/0003-tenant-isolation.md` است.
+Row Level Security is not enabled on this database. Details are in `docs/adr/0003-tenant-isolation.md`.
 
-اگر Docker روی ماشین نباشد، `docker compose config` و اجرای مهاجرت قابل ادعا نیست. API همچنان با Go روی میزبان ساخته و تست می‌شود، و بدون `DATABASE_URL` مسیر `/readyz` را آماده اعلام نمی‌کند.
+If Docker is not installed on the machine, `docker compose config` and a migration run cannot be claimed. The API can still be built and tested with Go on the host, and without `DATABASE_URL` it does not report `/readyz` as ready.

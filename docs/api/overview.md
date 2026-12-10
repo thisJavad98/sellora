@@ -1,42 +1,42 @@
-# قرارداد HTTP
+# HTTP contract
 
-قرارداد کامل در `apps/api/api/openapi.yaml` است و نسخه OpenAPI آن `3.1.0` است. پایه مسیر محصول `/api/v1` است. `GET /healthz` و `GET /readyz` بیرون این پایه هستند، چون probe زیرساخت‌اند.
+The full contract is in `apps/api/api/openapi.yaml` and its OpenAPI version is `3.1.0`. The product path base is `/api/v1`. `GET /healthz` and `GET /readyz` sit outside that base, because they are infrastructure probes.
 
-## پاسخ سالم
+## Healthy responses
 
-`GET /healthz` و `GET /readyz` در حالت آماده این بدنه را می‌دهند:
+`GET /healthz` and `GET /readyz`, when ready, return this body:
 
 ```json
 {"status":"ok"}
 ```
 
-`GET /api/v1/meta` این بدنه را می‌دهد:
+`GET /api/v1/meta` returns this body:
 
 ```json
 {"name":"sellora-api","version":"0.1.0","phase":"00"}
 ```
 
-## شکل خطا
+## Error shape
 
-همه خطاها، از جمله مسیر پیاده‌نشده، این شکل را دارند:
+Every error, including an unimplemented route, has this shape:
 
 ```json
 {"error":{"code":"not_implemented","message":"..."}}
 ```
 
-| کد | HTTP | معنی |
+| Code | HTTP | Meaning |
 | --- | --- | --- |
-| `not_implemented` | 501 | مسیر ثبت شده و عملیات انجام نمی‌شود |
-| `not_ready` | 503 | پایگاه داده پیکربندی نشده یا وابستگی پاسخ نداده |
-| `not_found` | 404 | مسیر ثبت نشده |
-| `method_not_allowed` | 405 | مسیر هست و فعل HTTP نیست |
-| `internal_error` | 500 | خطای پیش‌بینی‌نشده، از جمله panic |
+| `not_implemented` | 501 | The route is registered and the operation is not performed |
+| `not_ready` | 503 | The database is not configured, or a dependency did not answer |
+| `not_found` | 404 | The route is not registered |
+| `method_not_allowed` | 405 | The route exists and the HTTP method does not |
+| `internal_error` | 500 | An unexpected error, including a panic |
 
-اگر serviceی که باید `501` بدهد خطای `nil` برگرداند، HTTP به‌جای موفقیت، `internal_error` می‌نویسد.
+If a service that should return `501` returns a `nil` error, HTTP writes `internal_error` instead of a success.
 
-## مسیرهایی که 501 برمی‌گردانند
+## Routes that return 501
 
-هیچ‌کدام داده محصول، نشست، یا نتیجه مدل برنمی‌گردانند.
+None of these return product data, a session, or a model result.
 
 - `POST /api/v1/auth/register`
 - `POST /api/v1/auth/login`
@@ -93,8 +93,8 @@
 - `GET /api/v1/usage`
 - `GET /api/v1/invoices`
 
-`POST /api/v1/products/import` و `POST /api/v1/products/compare` مسیر ثابت‌اند و نباید با `products/{id}` یکی شوند.
+`POST /api/v1/products/import` and `POST /api/v1/products/compare` are fixed paths and must not be collapsed into `products/{id}`.
 
-## امنیت در قرارداد
+## Security in the contract
 
-طرح `cookieSession` یک cookie به نام `sellora_session` را توصیف می‌کند. فاز ۰۰ این cookie را نمی‌سازد، نمی‌خواند، و لازم نمی‌داند. OpenAPI روی مسیرها `security` اجباری نگذاشته است تا قرارداد وانمود نکند احراز هویت فعال است.
+The `cookieSession` scheme describes a cookie named `sellora_session`. Phase 00 does not create that cookie, does not read it, and does not require it. OpenAPI does not put a required `security` entry on the routes, so the contract does not pretend authentication is active.

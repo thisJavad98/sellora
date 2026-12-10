@@ -1,34 +1,36 @@
-# ADR 0002: پشته اجباری
+# ADR 0002: Mandatory stack
 
-- وضعیت: پذیرفته‌شده
-- تاریخ: 2026-12-10
+- Status: accepted
+- Date: 2026-12-10
 
-## زمینه
+## Context
 
-چند نفر هم‌زمان روی API، داده، و رابط کار می‌کنند. اگر هر بخش کتابخانه خودش را انتخاب کند، قرارداد فاز ۰۰ قابل بازبینی نیست.
+Several people work on the API, the data, and the interface at the same time. If each part picks its own libraries, the phase 00 contract cannot be reviewed.
 
-## تصمیم
+## Decision
 
-پشته سرور این‌هاست و جایگزین نمی‌شود:
+The server stack is the following, and it is not swapped out:
 
-| لایه | انتخاب |
+| Layer | Choice |
 | --- | --- |
-| API | Go، REST، Chi |
-| دسترسی داده | pgx، پیکربندی sqlc |
-| مهاجرت | Goose با SQL |
-| پایگاه داده | PostgreSQL 16 و pgvector |
-| صف | Redis و Asynq |
-| لاگ | slog با JSON |
-| قرارداد | OpenAPI 3.1 |
-| اجرای محلی | Docker Compose |
-| یکپارچگی | GitHub Actions |
+| API | Go, REST, Chi |
+| Data access | pgx, sqlc configuration |
+| Migrations | Goose, SQL |
+| Database | PostgreSQL 16 and pgvector |
+| Queue | Redis and Asynq |
+| Logging | slog, JSON |
+| Contract | OpenAPI 3.1 |
+| Local runtime | Docker Compose |
+| CI | GitHub Actions |
 
-شناسه‌ها، SQL، کد، و کامنت کد انگلیسی هستند. مستند Markdown فارسی است و اصطلاح فنی انگلیسی می‌ماند.
+Identifiers, SQL, code, code comments, and Markdown documentation are English. The product UI stays bilingual (`en` and `fa`).
 
-sqlc در `apps/api/queries/sqlc.yaml` پیکربندی شده و generate نشده است. دلیل: بخش Down مهاجرت Goose در همان فایل Up است و نوع `vector` هنوز به override نهایی نیاز دارد.
+This language rule replaces the earlier choice, made the same day, that Markdown would stay in Persian. The founder asked for English documentation.
 
-## پیامد
+sqlc is configured in `apps/api/queries/sqlc.yaml` and has not been generated. Reason: each Goose down section lives in the same file as its up section, and the `vector` type still needs a final override.
 
-- وابستگی تازه‌ای که این جدول را دور بزند پذیرفته نمی‌شود.
-- OpenAPI منبع قرارداد HTTP است و مسیر `501` را به‌عنوان کار انجام‌شده معرفی نمی‌کند.
-- image پایگاه داده `pgvector/pgvector:pg16` است تا افزونه `vector` در محیط محلی موجود باشد.
+## Consequences
+
+- A new dependency that bypasses this table is not accepted.
+- OpenAPI is the source of the HTTP contract, and a `501` route is not presented as finished work.
+- The database image is `pgvector/pgvector:pg16` so the `vector` extension is present locally.
