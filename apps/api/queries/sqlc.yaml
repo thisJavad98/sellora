@@ -1,0 +1,20 @@
+# sqlc configuration for the Sellora API.
+# Phase 00 does not run `sqlc generate`.
+#
+# Goose down sections live in the same files as the up sections. Before the
+# first generate, point schema at SQL that contains only the up migration,
+# or exclude the down sections. The vector column also needs a type override.
+version: "2"
+sql:
+  - engine: postgresql
+    queries: "."
+    schema: "../migrations"
+    gen:
+      go:
+        package: dbsqlc
+        out: "../internal/platform/postgres/dbsqlc"
+        sql_package: pgx/v5
+        emit_pointers_for_null_types: true
+    overrides:
+      - db_type: citext
+        go_type: string

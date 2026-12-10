@@ -1,0 +1,52 @@
+.page {
+  padding: calc(var(--nav) + var(--s-8)) 0 var(--s-9);
+}
+.page h1 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  font-size: var(--t-h1);
+  line-height: 1.05;
+  max-width: 16ch;
+  margin: 0;
+}
+.page .kicker {
+  margin: 0 0 var(--s-4);
+  color: var(--muted);
+  font-size: var(--t-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.page .lede {
+  max-width: 62ch;
+  font-size: var(--t-lead);
+  line-height: 1.45;
+}
+.page .blocks { margin-top: var(--s-8); display: grid; gap: var(--s-6); }
+.page .blocks h2 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  font-size: var(--t-h3);
+  margin: 0 0 var(--s-2);
+}
+.page .blocks p { margin: 0; max-width: 62ch; }
+.plans { margin-top: var(--s-8); }
+.plans .card { display: grid; align-content: start; gap: var(--s-3); padding: var(--s-6); background: var(--surface); border-radius: var(--r-lg); }
+.plans .badge { justify-self: start; }
+.field { display: grid; gap: 6px; margin-top: var(--s-4); }
+.field label { font-weight: 500; }
+.field input, .field textarea, .field select {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.field textarea { min-height: 120px; resize: vertical; }
+.field .err { color: #9b2c2c; font-size: var(--t-small); margin: 0; }
+.form-note { margin-top: var(--s-4); }
+.auth-actions { margin-top: var(--s-5); display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: center; }
+.draft-flag { display: inline-block; margin-bottom: var(--s-3); padding: 4px 10px; border-radius: 99px; background: var(--surface); font-size: var(--t-small); }

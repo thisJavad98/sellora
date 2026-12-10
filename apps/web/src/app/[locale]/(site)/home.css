@@ -1,0 +1,96 @@
+/* Page CSS for the centred hero window and the app frame. The kit does not ship these
+   rules outside the demo and the app-frame recipe. */
+
+.hero__window .d-win {
+  background: #fff;
+  color: #16181a;
+  border-radius: 12px;
+  overflow: hidden;
+  font: 400 14px/1.45 var(--font-text);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 24px 60px -28px rgb(0 0 0 / .45);
+  text-align: start;
+}
+.hero__window .d-win__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgb(0 0 0 / .07);
+  font-size: 13px;
+  color: #5d6268;
+}
+.hero__window .d-win__dots { display: flex; gap: 6px; }
+.hero__window .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #dcdfe2; }
+.hero__window .d-chat { display: grid; gap: 8px; align-content: start; padding: 14px 18px; }
+.hero__window .d-msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; line-height: 1.45; }
+.hero__window .d-msg--me { justify-self: end; background: var(--p-bg); color: var(--p-ink); border-bottom-right-radius: 6px; }
+.hero__window .d-msg--bot { justify-self: start; background: var(--p-surface); color: var(--p-ink); border-bottom-left-radius: 6px; }
+.hero__window .d-msg small { display: inline; margin-inline-start: 8px; font-size: 13px; color: var(--p-muted); white-space: nowrap; }
+.hero__window .d-tool { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--p-muted); }
+.hero__window .d-tool::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-inline-end-color: transparent; }
+.hero__window .acts { display: flex; gap: 8px; }
+.hero__window .acts span { height: 30px; padding: 0 12px; border-radius: 99px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; background: var(--p-ink); color: var(--p-bg); }
+.hero__window .acts span + span { background: var(--p-surface); color: var(--p-ink); }
+@media (max-width: 639px) {
+  .hero__window .d-msg--bot small, .hero__window .d-tool { display: none; }
+}
+
+#conversation .app.ui {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin-top: var(--s-7);
+  background: var(--u-bg);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-r);
+  box-shadow: var(--u-shadow);
+}
+#conversation .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+#conversation .app > .app__pane + .app__pane { border-inline-start: 1px solid var(--u-line); }
+#conversation .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+#conversation .app > .app__pane::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 64px;
+  background: linear-gradient(transparent, var(--u-bg));
+  pointer-events: none;
+}
+#conversation .sellora-cards { display: grid; gap: 8px; margin: 4px 16px 28px; }
+#conversation .sellora-card {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--u-bg, #fff);
+  box-shadow: 0 0 0 1px var(--u-line, rgb(0 0 0 / .08));
+}
+#conversation .sellora-card h3 { margin: 0; font: 500 14px/1.3 var(--font-text); }
+#conversation .sellora-card p { margin: 0; color: var(--u-muted, var(--p-muted)); font-size: 13px; }
+#conversation .sellora-card a { font-size: 13px; font-weight: 500; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #conversation .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+}
+@media (max-width: 1023px) {
+  #conversation .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #conversation .app > .app__pane--list { max-height: 252px; }
+  #conversation .app > .app__pane--list::after { display: none; }
+  #conversation .app .ui-win__side { display: none; }
+  #conversation .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  #conversation .app > .app__pane + .app__pane { border-inline-start: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  #conversation .app.ui { grid-template-rows: minmax(0, 1fr); }
+  #conversation .app > .app__pane--list { display: none; }
+  #conversation .app > .app__pane + .app__pane { border-top: 0; }
+}
+
+#sources .panel { --p-h: 128px; }
+@media (min-width: 1280px) { #sources .panel { --p-h: 248px; } }
+@media (max-width: 639px) { #sources .panel { --p-h: 112px; } }
+
+#shops .shop-rows { list-style: none; margin: 0; padding: 28px; display: grid; align-content: start; gap: 0; height: 100%; }
+#shops .shop-rows li { display: grid; gap: 4px; padding: 16px 0; border-top: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); }
+#shops .shop-rows li:first-child { border-top: 0; }
+#shops .shop-rows b { font-weight: 500; }
+#shops .shop-rows span { color: var(--muted); font-size: var(--t-small); }

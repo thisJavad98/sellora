@@ -1,0 +1,79 @@
+.shell {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font-family: var(--font-text);
+}
+.shell[data-theme="dark"] {
+  --p-bg: var(--p-inv-bg);
+  --p-surface: var(--p-inv-surface);
+  --p-ink: var(--p-inv-ink);
+  --p-muted: var(--p-inv-muted);
+  --p-accent: var(--p-inv-accent);
+  --p-accent-ink: var(--p-inv-accent-ink);
+  --p-action: var(--p-inv-action);
+  --p-action-ink: var(--p-inv-action-ink);
+  background: var(--p-bg);
+  color: var(--p-ink);
+}
+body:has(.shell[data-theme="dark"]) { background: #0b0c0e; color: #eef0f3; }
+.shell a { color: inherit; }
+.shell__side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 16px;
+  background: var(--p-surface);
+  border-inline-end: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent);
+}
+.shell__brand { font-family: var(--font-display); font-weight: 500; letter-spacing: var(--display-tracking); text-decoration: none; min-height: 44px; display: flex; align-items: center; }
+.shell__nav { display: grid; gap: 4px; }
+.shell__nav a, .shell__theme, .shell button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 999px;
+  text-decoration: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.shell__nav a[aria-current="page"], .shell__theme[aria-pressed="true"] { background: var(--p-bg); }
+.shell__main { padding: 28px 32px 48px; }
+.shell__main h1 { font-family: var(--font-display); font-weight: 500; letter-spacing: var(--display-tracking); font-size: clamp(32px, 4vw, 48px); margin: 0 0 12px; }
+.shell__note { color: var(--p-muted); max-width: 62ch; }
+.shell__switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.shell__switch button[aria-pressed="true"] { background: var(--p-accent); color: var(--p-accent-ink); }
+.queue { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.queue article { background: var(--p-surface); border-radius: 16px; padding: 16px; }
+.queue strong { display: block; font: 500 32px/1 var(--font-display); letter-spacing: var(--display-tracking); }
+.queue span { color: var(--p-muted); }
+.transcript { display: grid; gap: 12px; max-width: 640px; margin-top: 12px; }
+.bubble { padding: 12px 14px; border-radius: 16px; background: var(--p-surface); }
+.bubble--me { justify-self: end; background: var(--p-accent); color: var(--p-accent-ink); }
+.pcard { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; background: var(--p-surface); }
+.shell :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; }
+.shell .field { display: grid; gap: 6px; margin-top: 16px; max-width: 420px; }
+.shell .field label { font-weight: 500; }
+.shell .field input, .shell .field select {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklab, var(--p-ink) 18%, transparent);
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font: inherit;
+}
+.shell .err { color: #9b2c2c; font-size: 14px; }
+.shell .form-note { margin-top: 16px; }
+.shell .auth-actions { margin-top: 16px; }
+@media (max-width: 800px) {
+  .shell { grid-template-columns: 1fr; }
+  .shell__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .queue { grid-template-columns: 1fr; }
+}

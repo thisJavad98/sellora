@@ -1,0 +1,675 @@
+openapi: 3.1.0
+info:
+  title: Sellora API
+  version: 0.1.0
+  summary: Phase 00 contract for the Sellora modular monolith.
+  description: |
+    Phase 00 registers the product HTTP contract and implements liveness, readiness, and service metadata.
+    Product routes respond with HTTP 501 and the `not_implemented` error. They do not authenticate, search, or call a model.
+    The cookie session scheme is described and is not issued or enforced.
+servers:
+  - url: http://localhost:8080
+    description: Local API
+tags:
+  - name: system
+    description: Process health and metadata.
+  - name: auth
+  - name: organizations
+  - name: conversations
+  - name: search
+  - name: products
+  - name: instagram
+  - name: agents
+  - name: knowledge
+  - name: billing
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      tags: [system]
+      summary: Liveness
+      description: Returns 200 when the process is up. Dependencies are not checked.
+      responses:
+        "200":
+          description: Process is up.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+  /readyz:
+    get:
+      operationId: getReady
+      tags: [system]
+      summary: Readiness
+      description: |
+        Pings PostgreSQL when DATABASE_URL is set. Pings Redis only when REDIS_URL is set.
+        An empty DATABASE_URL returns 503 with the message "database is not configured".
+        A failed ping returns 503. The response does not include the DSN.
+      responses:
+        "200":
+          description: Required dependencies responded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+        "503":
+          description: A required dependency is not configured or did not respond.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error:
+                  code: not_ready
+                  message: database is not configured
+  /api/v1/meta:
+    get:
+      operationId: getMeta
+      tags: [system]
+      summary: Service metadata
+      description: Returns the service name, version, and phase.
+      responses:
+        "200":
+          description: Service identity.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meta"
+              example:
+                name: sellora-api
+                version: 0.1.0
+                phase: "00"
+  /api/v1/auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a user
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      description: Not implemented yet. Does not issue a session cookie.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/auth/refresh:
+    post:
+      operationId: refreshSession
+      tags: [auth]
+      summary: Refresh a session
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Current user
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/organizations:
+    get:
+      operationId: listOrganizations
+      tags: [organizations]
+      summary: List organizations
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    post:
+      operationId: createOrganization
+      tags: [organizations]
+      summary: Create an organization
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/organizations/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getOrganization
+      tags: [organizations]
+      summary: Get an organization
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    patch:
+      operationId: updateOrganization
+      tags: [organizations]
+      summary: Update an organization
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/organizations/{id}/invitations:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: createOrganizationInvitation
+      tags: [organizations]
+      summary: Invite a member
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/conversations:
+    get:
+      operationId: listConversations
+      tags: [conversations]
+      summary: List conversations
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    post:
+      operationId: createConversation
+      tags: [conversations]
+      summary: Create a conversation
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/conversations/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getConversation
+      tags: [conversations]
+      summary: Get a conversation
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    delete:
+      operationId: deleteConversation
+      tags: [conversations]
+      summary: Delete a conversation
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/conversations/{id}/messages:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: listMessages
+      tags: [conversations]
+      summary: List messages
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    post:
+      operationId: createMessage
+      tags: [conversations]
+      summary: Create a message
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/conversations/{id}/runs:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: startConversationRun
+      tags: [conversations]
+      summary: Start a run
+      description: Not implemented yet. No model is called.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/conversations/{id}/runs/{runId}/events:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+      - $ref: "#/components/parameters/RunId"
+    get:
+      operationId: streamConversationRunEvents
+      tags: [conversations]
+      summary: Run events
+      description: Not implemented yet. This route does not stream Server-Sent Events in phase 00.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/conversations/{id}/runs/{runId}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+      - $ref: "#/components/parameters/RunId"
+    post:
+      operationId: cancelConversationRun
+      tags: [conversations]
+      summary: Cancel a run
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/search:
+    post:
+      operationId: createSearch
+      tags: [search]
+      summary: Start a product search
+      description: Not implemented yet. No products are returned.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/search/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getSearch
+      tags: [search]
+      summary: Get a search
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/search/{id}/results:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: listSearchResults
+      tags: [search]
+      summary: List search results
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/search/{id}/feedback:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: createSearchFeedback
+      tags: [search]
+      summary: Send search feedback
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a product
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/products/import:
+    post:
+      operationId: importProducts
+      tags: [products]
+      summary: Import products
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/products/compare:
+    post:
+      operationId: compareProducts
+      tags: [products]
+      summary: Compare products
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/products/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/products/{id}/save:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: saveProduct
+      tags: [products]
+      summary: Save a product
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    delete:
+      operationId: unsaveProduct
+      tags: [products]
+      summary: Remove a saved product
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/integrations/instagram/status:
+    get:
+      operationId: getInstagramStatus
+      tags: [instagram]
+      summary: Instagram connection status
+      description: Not implemented yet. Does not call Meta.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/integrations/instagram/connect:
+    post:
+      operationId: connectInstagram
+      tags: [instagram]
+      summary: Start Instagram connect
+      description: Not implemented yet. Does not start OAuth.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/integrations/instagram/callback:
+    get:
+      operationId: instagramCallback
+      tags: [instagram]
+      summary: Instagram OAuth callback
+      description: Not implemented yet. Does not exchange a code or redirect as success.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/integrations/instagram:
+    delete:
+      operationId: disconnectInstagram
+      tags: [instagram]
+      summary: Disconnect Instagram
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/instagram/reels/import:
+    post:
+      operationId: importInstagramReel
+      tags: [instagram]
+      summary: Import a submitted Reel URL
+      description: Not implemented yet. Does not fetch or scrape Instagram.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/instagram/reels/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getInstagramReel
+      tags: [instagram]
+      summary: Get an imported Reel
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/instagram/search:
+    post:
+      operationId: searchInstagram
+      tags: [instagram]
+      summary: Instagram search
+      description: Not implemented yet. This is not an unrestricted Reel search.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/agents:
+    get:
+      operationId: listAgents
+      tags: [agents]
+      summary: List agents
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    post:
+      operationId: createAgent
+      tags: [agents]
+      summary: Create an agent
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/agents/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getAgent
+      tags: [agents]
+      summary: Get an agent
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    patch:
+      operationId: updateAgent
+      tags: [agents]
+      summary: Update an agent
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/agents/{id}/test:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: testAgent
+      tags: [agents]
+      summary: Test an agent
+      description: Not implemented yet. No model is called.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/agents/{id}/publish:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: publishAgent
+      tags: [agents]
+      summary: Publish an agent
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/knowledge-bases:
+    get:
+      operationId: listKnowledgeBases
+      tags: [knowledge]
+      summary: List knowledge bases
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    post:
+      operationId: createKnowledgeBase
+      tags: [knowledge]
+      summary: Create a knowledge base
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/knowledge-bases/{id}/documents:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: listKnowledgeDocuments
+      tags: [knowledge]
+      summary: List documents
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+    post:
+      operationId: addKnowledgeDocument
+      tags: [knowledge]
+      summary: Add a document
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/knowledge-bases/{id}/websites:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: addKnowledgeWebsite
+      tags: [knowledge]
+      summary: Add a website
+      description: Not implemented yet. No URL is fetched.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/plans:
+    get:
+      operationId: listPlans
+      tags: [billing]
+      summary: List plans
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/subscriptions/current:
+    get:
+      operationId: getCurrentSubscription
+      tags: [billing]
+      summary: Current subscription
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/subscriptions:
+    post:
+      operationId: createSubscription
+      tags: [billing]
+      summary: Create a subscription
+      description: Not implemented yet. No payment is created.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/usage:
+    get:
+      operationId: getUsage
+      tags: [billing]
+      summary: Usage
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+  /api/v1/invoices:
+    get:
+      operationId: listInvoices
+      tags: [billing]
+      summary: List invoices
+      description: Not implemented yet.
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+components:
+  securitySchemes:
+    cookieSession:
+      type: apiKey
+      in: cookie
+      name: sellora_session
+      description: |
+        HttpOnly session cookie. This scheme is described and is not implemented.
+        Phase 00 does not set, read, or require sellora_session.
+        Planned cookie attributes are HttpOnly, SameSite=Lax, and Secure when APP_ENV is not local development.
+        The database stores token_hash, never the raw cookie value.
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: Resource identifier. Phase 00 accepts the path segment and does not load a row.
+      schema:
+        type: string
+    RunId:
+      name: runId
+      in: path
+      required: true
+      description: Conversation run identifier.
+      schema:
+        type: string
+  responses:
+    NotImplemented:
+      description: Not implemented yet. The route is registered and the operation is not performed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: not_implemented
+              message: This operation is not implemented.
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+    ErrorBody:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Stable machine code such as not_implemented, not_ready, not_found, method_not_allowed, or internal_error.
+          examples: [not_implemented, not_ready]
+        message:
+          type: string
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: ok
+    Meta:
+      type: object
+      additionalProperties: false
+      required: [name, version, phase]
+      properties:
+        name:
+          type: string
+          const: sellora-api
+        version:
+          type: string
+          const: 0.1.0
+        phase:
+          type: string
+          const: "00"

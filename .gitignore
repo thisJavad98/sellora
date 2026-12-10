@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# next
+.next/
+out/
+
+# env and secrets
+.env
+.env.local
+.env.*.local
+
+# taste-skill working files and screenshots
+.taste-skill/
+shots/
+
+# go
+bin/
+dist/
+coverage.out
+*.exe
+*.test
+
+# os and editors
+.DS_Store
+.idea/
+.vscode/
+
+# logs
+*.log
+tmp/

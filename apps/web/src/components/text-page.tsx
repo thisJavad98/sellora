@@ -1,0 +1,40 @@
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import type { SiteCopy } from "@/content/copy";
+import "@/styles/inner.css";
+
+export function TextPage({
+  copy,
+  page,
+  draft = false,
+  children,
+}: {
+  copy: SiteCopy;
+  page: keyof SiteCopy["pages"];
+  draft?: boolean;
+  children?: React.ReactNode;
+}) {
+  const data = copy.pages[page];
+  return (
+    <>
+      <SiteHeader copy={copy} home={false} />
+      <main id="top" className="page">
+        <div className="wrap">
+          {draft ? <p className="draft-flag">{data.kicker}</p> : <p className="kicker">{data.kicker}</p>}
+          <h1>{data.title}</h1>
+          <p className="lede">{data.lede}</p>
+          <div className="blocks">
+            {data.blocks.map((block) => (
+              <section key={block.h}>
+                <h2>{block.h}</h2>
+                <p>{block.p}</p>
+              </section>
+            ))}
+          </div>
+          {children}
+        </div>
+      </main>
+      <SiteFooter copy={copy} home={false} />
+    </>
+  );
+}
