@@ -45,6 +45,20 @@ export type SiteCopy = {
     catalog: string; knowledge: string; conversations: string; leads: string;
     overviewEmpty: string; adminEmpty: string;
   };
+  pwa: {
+    eyebrow: string;
+    title: string;
+    lede: string;
+    install: string;
+    gotIt: string;
+    later: string;
+    iosStep1Before: string;
+    iosStep1After: string;
+    iosStep2: string;
+    iosStep3: string;
+    androidStep1: string;
+    androidStep2: string;
+  };
 };
 
 const en: SiteCopy = {
@@ -264,6 +278,20 @@ const en: SiteCopy = {
     overviewEmpty: "No shop data here yet.",
     adminEmpty: "The admin queue is empty.",
   },
+  pwa: {
+    eyebrow: "Install Sellora",
+    title: "Add Sellora to your Home Screen",
+    lede: "Open it like an app. Full screen, one tap from your phone.",
+    install: "Add to Home Screen",
+    gotIt: "Got it",
+    later: "Not now",
+    iosStep1Before: "Tap Share ",
+    iosStep1After: " at the bottom of Safari.",
+    iosStep2: "Scroll and choose Add to Home Screen.",
+    iosStep3: "Tap Add. Sellora opens full screen next time.",
+    androidStep1: "Open the browser menu (⋮).",
+    androidStep2: "Choose Install app or Add to Home screen.",
+  },
 };
 
 const fa: SiteCopy = {
@@ -456,6 +484,20 @@ const fa: SiteCopy = {
     leads: "درخواست‌ها",
     overviewEmpty: "اینجا هنوز چیزی از فروشگاه نیست.",
     adminEmpty: "صف مدیریت خالی است.",
+  },
+  pwa: {
+    eyebrow: "نصب سلورا",
+    title: "سلورا را به صفحهٔ اصلی اضافه کنید",
+    lede: "مثل یک اپ بازش کنید. تمام‌صفحه، با یک ضربه از گوشی.",
+    install: "افزودن به صفحهٔ اصلی",
+    gotIt: "متوجه شدم",
+    later: "الان نه",
+    iosStep1Before: "در سافاری روی Share ",
+    iosStep1After: " در پایین صفحه بزنید.",
+    iosStep2: "به پایین بروید و Add to Home Screen را بزنید.",
+    iosStep3: "Add را بزنید. دفعهٔ بعد سلورا تمام‌صفحه باز می‌شود.",
+    androidStep1: "منوی مرورگر را باز کنید (⋮).",
+    androidStep2: "Install app یا Add to Home screen را انتخاب کنید.",
   },
 };
 

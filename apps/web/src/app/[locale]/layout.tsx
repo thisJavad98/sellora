@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { PwaInstall } from "@/components/pwa-install";
 import { getCopy } from "@/content/copy";
 import { isLocale } from "@/i18n/routing";
 import "@/styles/rtl.css";
@@ -18,7 +19,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: copy.metaTitle,
     description: copy.metaDescription,
-    icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
+    applicationName: copy.brand,
+    manifest: "/manifest.webmanifest",
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "black-translucent",
+      title: copy.brand,
+    },
+    formatDetection: { telephone: false },
+    icons: {
+      icon: [
+        { url: "/favicon.svg", type: "image/svg+xml" },
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
     openGraph: {
       title: copy.metaTitle,
       description: copy.metaDescription,
@@ -26,6 +42,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       images: ["/assets/home/navy-wool-coat.webp"],
     },
     twitter: { card: "summary_large_image" },
+    other: {
+      "mobile-web-app-capable": "yes",
+    },
   };
 }
 
@@ -92,7 +111,10 @@ export default async function LocaleLayout({
         <link rel="modulepreload" href="/assets/moments/lib.js" />
         <link rel="modulepreload" href="/assets/moments/pinned-chapters/moment.js" />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <PwaInstall copy={copy} />
+      </body>
     </html>
   );
 }
