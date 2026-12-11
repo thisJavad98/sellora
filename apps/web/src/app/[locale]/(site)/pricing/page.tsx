@@ -19,17 +19,16 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
   return (
     <>
       <SiteHeader copy={copy} home={false} />
-      <main id="top" className="page">
+      <main id="top" className="page" tabIndex={-1}>
         <div className="wrap">
-          <p className="kicker">{copy.plans.note}</p>
           <h1>{copy.plans.title}</h1>
           <p className="lede">{copy.plans.lede}</p>
+          <p className="plans__note">{copy.plans.note}</p>
           <div className="grid plans">
             {copy.plans.items.map((plan) => (
               <article className="card span-4" key={plan.name}>
                 <h2>{plan.name}</h2>
                 <p>{plan.who}</p>
-                <p className="badge">{copy.plans.note}</p>
                 <ul>
                   {plan.lines.map((line) => <li key={line}>{line}</li>)}
                 </ul>

@@ -11,6 +11,12 @@ out/
 .env
 .env.local
 .env.*.local
+.env.production
+.env.production.local
+
+# fly / vercel local link state (tokens stay out of git)
+.fly/state.yml
+.vercel
 
 # taste-skill working files and screenshots
 .taste-skill/
@@ -31,3 +37,6 @@ coverage.out
 # logs
 *.log
 tmp/
+
+# Neon local link context
+.neon

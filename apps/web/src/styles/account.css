@@ -1,0 +1,319 @@
+.account {
+  min-block-size: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  color-scheme: dark;
+}
+
+.account .wrap {
+  --container: 1160px;
+}
+
+.account__header {
+  border-block-end: 1px solid var(--line);
+  padding-block-start: env(safe-area-inset-top);
+}
+
+.account__header > .wrap {
+  min-block-size: var(--nav);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.account__brand {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: inherit;
+  font: 650 22px/1 var(--font-display);
+  letter-spacing: var(--display-tracking);
+  text-decoration: none;
+}
+
+.account__brand .mark {
+  inline-size: 20px;
+  block-size: 20px;
+  background: var(--p-accent);
+}
+
+.account__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  padding-block: clamp(28px, 4vh, 44px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .account__main[data-enter] {
+    animation: app-fade-up 300ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+
+.account__panel {
+  inline-size: min(100%, 460px);
+}
+
+.account__heading {
+  margin-block-end: var(--s-6);
+}
+
+.account__heading h1 {
+  margin: 0;
+  font-size: clamp(32px, 3.5vw, 50px);
+  font-weight: 600;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.account__heading p {
+  margin: var(--s-3) 0 0;
+  color: var(--p-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.account-form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.account-form .field {
+  min-inline-size: 0;
+  margin-block: 0;
+}
+
+.account-form .field input {
+  min-inline-size: 0;
+  min-block-size: 48px;
+  background: var(--p-surface);
+  border-color: color-mix(in oklab, var(--p-ink) 35%, var(--p-surface));
+}
+
+.account-form .field input:focus {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+
+.account-form .field input[aria-invalid="true"] {
+  border-color: #ff9a91;
+}
+
+.account-password {
+  position: relative;
+}
+
+.account-password input::-ms-reveal {
+  display: none;
+}
+
+.account-password > input {
+  padding-right: 56px;
+}
+
+[dir="rtl"] .account-password > input {
+  padding-left: 56px;
+  padding-right: 14px;
+}
+
+.account-password > button {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  color: var(--p-muted);
+  cursor: pointer;
+}
+
+.account-password > button:hover,
+.account-password > button:focus-visible {
+  color: var(--p-ink);
+  background: color-mix(in oklab, var(--p-ink) 8%, transparent);
+}
+
+.account-guidance {
+  margin-block-start: var(--s-2);
+  color: var(--p-muted);
+  font-size: var(--t-small);
+  line-height: 1.55;
+}
+
+.account-guidance p {
+  margin: var(--s-1) 0 0;
+}
+
+.account-strength__segments {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-1);
+  margin-block: var(--s-3) var(--s-2);
+}
+
+.account-strength__segments span {
+  block-size: 4px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--p-muted) 24%, var(--p-surface));
+}
+
+.account-strength__segments:is([data-strength="0"], [data-strength="1"]) span:first-child {
+  background: #ff9a91;
+}
+
+.account-strength__segments[data-strength="2"] span:nth-child(-n + 3) {
+  background: var(--p-accent);
+}
+
+.account-strength__segments[data-strength="3"] span {
+  background: #91c9a1;
+}
+
+.account-form__notice {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-inline-start: 2px solid #ff9a91;
+  border-radius: var(--r-sm);
+  color: #ffb1aa;
+  background: color-mix(in oklab, #ff9a91 9%, var(--p-surface));
+  font-size: var(--t-small);
+}
+
+.account-form__submit {
+  min-block-size: 48px;
+  justify-content: center;
+  margin-block-start: var(--s-1);
+}
+
+.account-form__submit:disabled {
+  cursor: progress;
+  opacity: .7;
+}
+
+.account-form__switch {
+  margin: var(--s-3) 0 0;
+  text-align: center;
+  color: var(--p-muted);
+  font-size: var(--t-small);
+}
+
+.account-form__switch a,
+.account__footer a {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--s-2);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.account-form__switch a {
+  color: var(--p-accent);
+  font-weight: 600;
+}
+
+.account-preview {
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  min-block-size: 510px;
+  overflow: clip;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--p-surface);
+}
+
+.account-preview img {
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.account-preview__window {
+  position: absolute;
+  inset-inline: var(--s-5);
+  inset-block-end: var(--s-5);
+  inline-size: fit-content;
+  max-inline-size: calc(100% - var(--s-5) * 2);
+  border: 1px solid #695345;
+  border-radius: var(--r-md);
+  background: #211b17;
+  box-shadow: 0 18px 46px -12px rgb(22 11 4 / .64);
+}
+
+.account-preview__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  border-block-end: 1px solid var(--line);
+  padding: var(--s-3) var(--s-4);
+  color: var(--p-muted);
+  font-size: var(--t-small);
+}
+
+.account-preview__bar .mark {
+  inline-size: 14px;
+  block-size: 14px;
+  background: var(--p-accent);
+}
+
+.account-preview__thread {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  font-size: var(--t-small);
+}
+
+.account-preview__thread p {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--p-ink) 8%, var(--p-surface));
+  overflow-wrap: anywhere;
+}
+
+.account-preview__thread p:first-child {
+  justify-self: end;
+  background: var(--p-accent);
+  color: var(--p-accent-ink);
+}
+
+.account__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--s-3);
+  padding-block: var(--s-2) max(var(--s-2), env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--line);
+  color: var(--p-muted);
+  font-size: var(--t-small);
+}
+
+@media (max-width: 899px) {
+  .account__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    align-items: start;
+  }
+
+  .account__heading {
+    margin-block-end: var(--s-5);
+  }
+
+  .account__panel {
+    justify-self: center;
+  }
+
+  .account-preview {
+    display: none;
+  }
+}

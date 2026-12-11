@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { getCopy } from "@/content/copy";
 import { isLocale } from "@/i18n/routing";
 import "@/styles/rtl.css";
+import "@/styles/motion-app.css";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f7f1e8",
+  themeColor: "#141210",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -67,8 +68,8 @@ export default async function LocaleLayout({
         <link rel="stylesheet" href="/assets/moments/pinned-chapters/moment.css" />
         <link rel="stylesheet" href="/assets/icons/icon.css" />
         <style>{`:root {
-  --p-bg: #f7f1e8; --p-surface: #ede4d6; --p-ink: #251d17; --p-muted: #5c4c3f;
-  --p-accent: #e4570c; --p-accent-ink: #ffffff; --p-action: #c43b09; --p-action-ink: #ffffff;
+  --p-bg: #141210; --p-surface: #211d19; --p-ink: #fbf3e8; --p-muted: #c1b2a1;
+  --p-accent: #ff9a61; --p-accent-ink: #241306; --p-action: #ff9a61; --p-action-ink: #241306;
   --p-inv-bg: #141210; --p-inv-surface: #211d19; --p-inv-ink: #fbf3e8; --p-inv-muted: #c1b2a1;
   --p-inv-accent: #ff9a61; --p-inv-accent-ink: #241306; --p-inv-action: #ff9a61; --p-inv-action-ink: #241306;
   --font-display: ${copy.locale === "fa" ? '"Vazirmatn", "Geist", system-ui, sans-serif' : '"Geist", "Vazirmatn", system-ui, sans-serif'};

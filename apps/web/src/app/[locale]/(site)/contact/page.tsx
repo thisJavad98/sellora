@@ -20,7 +20,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   return (
     <>
       <SiteHeader copy={copy} home={false} />
-      <main id="top" className="page">
+      <main id="top" className="page" tabIndex={-1}>
         <div className="wrap">
           <h1>{copy.contactWord}</h1>
           <p className="lede">{copy.contact.disconnected}</p>

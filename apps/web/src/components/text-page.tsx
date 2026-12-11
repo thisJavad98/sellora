@@ -18,7 +18,7 @@ export function TextPage({
   return (
     <>
       <SiteHeader copy={copy} home={false} />
-      <main id="top" className="page">
+      <main id="top" className="page" tabIndex={-1}>
         <div className="wrap">
           {draft ? <p className="draft-flag">{data.kicker}</p> : <p className="kicker">{data.kicker}</p>}
           <h1>{data.title}</h1>

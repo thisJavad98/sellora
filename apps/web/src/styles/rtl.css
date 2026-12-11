@@ -12,6 +12,28 @@
 .shell .locale-link { padding-inline: 12px; border-radius: 999px; }
 .shell .locale-link:hover { background: var(--p-bg); }
 
+.site-nav .nav__sign-in { min-block-size: 44px; }
+
+@media (max-width: 1023px) {
+  .site-nav.nav:not(.is-open) .nav__bar > .nav__actions {
+    display: flex;
+    gap: var(--s-2);
+    margin-inline: auto 0;
+  }
+
+  .site-nav.nav:not(.is-open) .nav__bar > .nav__actions > :is(.locale-link, .nav__sign-in) {
+    display: inline-flex;
+  }
+
+  .site-nav.nav:not(.is-open) .nav__bar > .nav__toggle { margin-inline: 0; }
+}
+
+@media (max-width: 639px) {
+  .site-nav.nav:not(.is-open) .nav__bar > .nav__actions > .btn--primary { display: none; }
+  .site-nav .nav__bar { gap: var(--s-2); }
+  .site-nav .nav__actions > :is(.locale-link, .nav__sign-in) { padding-inline: var(--s-1); }
+}
+
 html[dir="rtl"] .skip-link {
   left: auto;
   right: max(var(--gut), (100% - var(--container)) / 2);

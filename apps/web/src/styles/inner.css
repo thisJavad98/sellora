@@ -78,8 +78,8 @@
   padding: clamp(20px, 3.5vw, 36px);
   border-radius: 20px;
   border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
-  background: color-mix(in oklab, var(--bg) 45%, #ffffff);
-  box-shadow: 0 20px 50px -36px rgb(37 29 23 / 0.3);
+  background: var(--surface);
+  box-shadow: 0 24px 56px -34px rgb(0 0 0 / 0.55);
 }
 
 .field {
@@ -125,14 +125,14 @@
 .field select:focus-visible {
   outline: none;
   border-color: var(--p-action);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--p-accent) 22%, transparent);
-  background: #fffdf9;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--p-accent) 24%, transparent);
+  background: color-mix(in oklab, var(--surface) 40%, var(--bg));
 }
 
 .field input[aria-invalid="true"],
 .field textarea[aria-invalid="true"],
 .field select[aria-invalid="true"] {
-  border-color: #a82424;
+  border-color: #ff7a70;
 }
 
 .field textarea {
@@ -141,7 +141,7 @@
 }
 
 .field .err {
-  color: #a82424;
+  color: #ff7a70;
   font-size: 13.5px;
   font-weight: 500;
   margin: 0;
@@ -186,7 +186,7 @@
   align-content: start;
   gap: var(--s-3);
   padding: clamp(22px, 3vw, 32px);
-  background: color-mix(in oklab, var(--bg) 45%, #ffffff);
+  background: var(--surface);
   border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
   border-radius: 20px;
   min-block-size: 100%;
@@ -226,15 +226,11 @@
   line-height: 1.5;
 }
 
-.plans .badge {
-  justify-self: start;
-  margin: 4px 0 0;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--p-accent) 12%, transparent);
+.plans__note {
+  margin: var(--s-4) 0 0;
   color: var(--p-action);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--t-small);
+  font-weight: 550;
 }
 
 .draft-flag {

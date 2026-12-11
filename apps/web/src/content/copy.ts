@@ -21,16 +21,27 @@ export type SiteCopy = {
   pages: Record<string, { title: string; description: string; kicker: string; lede: string; blocks: { h: string; p: string }[] }>;
   plans: { title: string; lede: string; note: string; items: { name: string; who: string; lines: string[] }[] };
   contact: { name: string; email: string; message: string; submit: string; nameError: string; emailError: string; messageError: string; disconnected: string };
-  auth: { loginTitle: string; registerTitle: string; loginLede: string; registerLede: string; name: string; email: string; password: string; loginSubmit: string; registerSubmit: string; nameError: string; emailError: string; passwordError: string; disconnected: string; switchLogin: string; switchRegister: string };
+  auth: {
+    loginTitle: string; registerTitle: string; loginLede: string; registerLede: string;
+    name: string; email: string; password: string; confirmPassword: string;
+    showPassword: string; hidePassword: string; showConfirm: string; hideConfirm: string;
+    passwordHint: string; passwordStrength: string; strength: readonly [string, string, string, string];
+    loginSubmit: string; registerSubmit: string; signingIn: string; registering: string;
+    nameError: string; emailError: string; passwordRequired: string; passwordError: string;
+    weakPassword: string; confirmRequired: string; mismatch: string; invalidCredentials: string;
+    emailTaken: string; tooManyRequests: string; disconnected: string;
+    haveAccount: string; newHere: string; switchLogin: string; switchRegister: string;
+  };
   shell: {
     chat: string; discover: string; saved: string; settings: string; overview: string; admin: string;
-    theme: string; themeLight: string; themeDark: string;
-    showTranscript: string; showLoading: string; showEmpty: string; showError: string;
+    themeLight: string; themeDark: string;
     live: string; loading: string; emptyChat: string; errorChat: string;
-    emptyDiscover: string; emptySaved: string; emptySettings: string;
-    errorGeneric: string; loadingGeneric: string;
+    emptyDiscover: string; emptySaved: string;
+    errorGeneric: string; retry: string;
     settingsName: string; settingsLang: string; settingsSave: string; settingsDisconnected: string;
-    queue: string; open: string; working: string; replied: string;
+    settingsLoading: string; settingsSaving: string; settingsSaved: string;
+    account: string; signOut: string; signingOut: string; chatSignIn: string;
+    open: string; working: string; replied: string;
     catalog: string; knowledge: string; conversations: string; leads: string;
     overviewEmpty: string; adminEmpty: string;
   };
@@ -182,18 +193,37 @@ const en: SiteCopy = {
   auth: {
     loginTitle: "Sign in",
     registerTitle: "Create an account",
-    loginLede: "Sign in with the email and password on your account.",
-    registerLede: "Create an account with your name, email, and a password of at least 8 characters.",
+    loginLede: "Pick up where you left off in Sellora.",
+    registerLede: "Start a shopping conversation in Sellora.",
     name: "Name",
     email: "Email",
     password: "Password",
+    confirmPassword: "Confirm password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    showConfirm: "Show password confirmation",
+    hideConfirm: "Hide password confirmation",
+    passwordHint: "Use 15–128 characters. Try several unrelated words or a password manager.",
+    passwordStrength: "Estimated strength",
+    strength: ["Too short", "Easy to guess", "Fair", "Strong"],
     loginSubmit: "Sign in",
     registerSubmit: "Create an account",
-    nameError: "Write your name.",
-    emailError: "Write an email address.",
-    passwordError: "Use at least 8 characters.",
+    signingIn: "Signing in…",
+    registering: "Creating your account…",
+    nameError: "Enter a name of 2–80 characters.",
+    emailError: "Enter a valid email address.",
+    passwordRequired: "Enter your password.",
+    passwordError: "Use 15–128 characters.",
+    weakPassword: "Choose a less predictable password.",
+    confirmRequired: "Enter the password again.",
+    mismatch: "The passwords don’t match.",
+    invalidCredentials: "The email or password is incorrect.",
+    emailTaken: "An account already uses this email.",
+    tooManyRequests: "Too many attempts. Wait a moment and try again.",
     disconnected: "The server did not answer. Try again.",
-    switchLogin: "I already have an account",
+    haveAccount: "Already have an account?",
+    newHere: "New to Sellora?",
+    switchLogin: "Sign in",
     switchRegister: "Create an account",
   },
   shell: {
@@ -203,27 +233,27 @@ const en: SiteCopy = {
     settings: "Settings",
     overview: "Shop overview",
     admin: "Admin",
-    theme: "Theme",
     themeLight: "Use light theme",
     themeDark: "Use dark theme",
-    showTranscript: "Show the transcript",
-    showLoading: "Show loading",
-    showEmpty: "Show empty",
-    showError: "Show error",
     live: "Ask for a product in this conversation.",
     loading: "The conversation is loading.",
     emptyChat: "No messages yet. Ask for a product.",
     errorChat: "The conversation did not load.",
-    emptyDiscover: "Nothing listed here yet.",
+    emptyDiscover: "The catalog is empty. Try looking for a product in a conversation.",
     emptySaved: "No saved products yet.",
-    emptySettings: "Nothing stored in settings yet.",
     errorGeneric: "This page did not load.",
-    loadingGeneric: "Loading.",
+    retry: "Try again",
     settingsName: "Display name",
     settingsLang: "Language",
     settingsSave: "Save settings",
     settingsDisconnected: "Sign in, then change your name and language.",
-    queue: "Queue",
+    settingsLoading: "Loading your account…",
+    settingsSaving: "Saving…",
+    settingsSaved: "Settings saved.",
+    account: "Your account",
+    signOut: "Sign out",
+    signingOut: "Signing out…",
+    chatSignIn: "Sign in to start a shopping conversation or reopen your chats.",
     open: "Open",
     working: "Working",
     replied: "Replied",
@@ -354,21 +384,40 @@ const fa: SiteCopy = {
     disconnected: "پیامی که اینجا بنویسید فرستاده نمی‌شود.",
   },
   auth: {
-    loginTitle: "وارد شوید",
-    registerTitle: "حساب بسازید",
-    loginLede: "با ایمیل و رمز عبور حسابتان وارد شوید.",
-    registerLede: "با نام، ایمیل و یک رمز عبور که حداقل ۸ کاراکتر باشد حساب بسازید.",
+    loginTitle: "ورود به حساب",
+    registerTitle: "ساخت حساب",
+    loginLede: "گفت‌وگوهای خریدتان را در سلورا ادامه دهید.",
+    registerLede: "گفت‌وگوی خریدتان را در سلورا آغاز کنید.",
     name: "نام",
     email: "ایمیل",
     password: "رمز عبور",
+    confirmPassword: "تکرار رمز عبور",
+    showPassword: "نمایش رمز عبور",
+    hidePassword: "پنهان کردن رمز عبور",
+    showConfirm: "نمایش تکرار رمز عبور",
+    hideConfirm: "پنهان کردن تکرار رمز عبور",
+    passwordHint: "۱۵ تا ۱۲۸ نویسه وارد کنید. از چند واژهٔ نامرتبط یا مدیر رمز عبور کمک بگیرید.",
+    passwordStrength: "قدرت تقریبی رمز",
+    strength: ["خیلی کوتاه", "قابل حدس", "متوسط", "قوی"],
     loginSubmit: "وارد شوید",
     registerSubmit: "حساب بسازید",
-    nameError: "نام را بنویسید.",
-    emailError: "ایمیل را بنویسید.",
-    passwordError: "حداقل ۸ کاراکتر بنویسید.",
+    signingIn: "در حال ورود…",
+    registering: "در حال ساخت حساب…",
+    nameError: "نامی با ۲ تا ۸۰ نویسه وارد کنید.",
+    emailError: "نشانی ایمیل معتبری وارد کنید.",
+    passwordRequired: "رمز عبورتان را وارد کنید.",
+    passwordError: "۱۵ تا ۱۲۸ نویسه وارد کنید.",
+    weakPassword: "رمز عبوری انتخاب کنید که حدس زدن آن دشوارتر باشد.",
+    confirmRequired: "رمز عبور را دوباره وارد کنید.",
+    mismatch: "رمزهای عبور یکسان نیستند.",
+    invalidCredentials: "ایمیل یا رمز عبور اشتباه است.",
+    emailTaken: "با این ایمیل حسابی ساخته شده است.",
+    tooManyRequests: "تعداد تلاش‌ها زیاد است. کمی صبر کنید و دوباره امتحان کنید.",
     disconnected: "سرور جواب نداد. یک بار دیگر امتحان کنید.",
-    switchLogin: "حساب دارم",
-    switchRegister: "حساب بسازید",
+    haveAccount: "حساب دارید؟",
+    newHere: "در سلورا حساب ندارید؟",
+    switchLogin: "ورود",
+    switchRegister: "ساخت حساب",
   },
   shell: {
     chat: "گفتگو",
@@ -377,27 +426,27 @@ const fa: SiteCopy = {
     settings: "تنظیمات",
     overview: "نمای فروشگاه",
     admin: "مدیریت",
-    theme: "ظاهر",
     themeLight: "از ظاهر روشن استفاده کنید",
     themeDark: "از ظاهر تیره استفاده کنید",
-    showTranscript: "متن گفتگو را نشان دهید",
-    showLoading: "بارگذاری را نشان دهید",
-    showEmpty: "حالت خالی را نشان دهید",
-    showError: "خطا را نشان دهید",
     live: "توی این گفتگو کالا بخواهید.",
     loading: "گفتگو دارد می‌آید.",
     emptyChat: "هنوز پیامی نیست. یک کالا بخواهید.",
     errorChat: "گفتگو باز نشد.",
-    emptyDiscover: "اینجا هنوز کالایی برای دیدن نیست.",
+    emptyDiscover: "هنوز کالایی در کاتالوگ نیست. می‌توانید در گفت‌وگو دنبال کالا بگردید.",
     emptySaved: "هنوز کالایی ذخیره نکرده‌اید.",
-    emptySettings: "توی تنظیمات هنوز چیزی ذخیره نشده.",
     errorGeneric: "این صفحه باز نشد.",
-    loadingGeneric: "دارد می‌آید.",
+    retry: "دوباره امتحان کنید",
     settingsName: "نام نمایشی",
     settingsLang: "زبان",
     settingsSave: "تنظیمات را ذخیره کنید",
     settingsDisconnected: "اول وارد شوید، بعد نام و زبان را عوض کنید.",
-    queue: "صف",
+    settingsLoading: "در حال بارگذاری حساب…",
+    settingsSaving: "در حال ذخیره…",
+    settingsSaved: "تنظیمات ذخیره شد.",
+    account: "حساب شما",
+    signOut: "خروج از حساب",
+    signingOut: "در حال خروج…",
+    chatSignIn: "برای شروع گفت‌وگوی خرید یا دیدن گفت‌وگوهای قبلی وارد شوید.",
     open: "باز",
     working: "در جریان",
     replied: "جواب داده",

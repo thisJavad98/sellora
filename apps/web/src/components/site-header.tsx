@@ -12,7 +12,7 @@ export function SiteHeader({ copy, home }: { copy: SiteCopy; home: boolean }) {
   const locale = copy.locale;
   const landing = getHomeCopy(locale);
   return (
-    <header className={home ? "nav nav--centre nav--tone home-nav" : "nav nav--centre"}>
+    <header className={home ? "nav nav--centre nav--tone site-nav home-nav" : "nav nav--centre site-nav"}>
       <div className="wrap nav__bar">
         <a className="skip-link" href="#top">{copy.skip}</a>
         <a className="nav__logo" href={home ? "#top" : pathFor(locale)}>
@@ -57,7 +57,7 @@ export function SiteHeader({ copy, home }: { copy: SiteCopy; home: boolean }) {
         </nav>
         <div className="nav__actions">
           <LocaleLink locale={locale} />
-          <a className="nav__link" href={pathFor(locale, "login")}>{copy.signIn}</a>
+          <a className="nav__link nav__sign-in" href={pathFor(locale, "login")}>{copy.signIn}</a>
           <a className="btn btn--primary" href={pathFor(locale, "register")}>{copy.primary}</a>
         </div>
         <button className="nav__toggle" type="button" aria-expanded="false" aria-label={copy.menu}>

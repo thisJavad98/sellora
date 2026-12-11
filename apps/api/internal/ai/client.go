@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -50,7 +51,7 @@ func New(key, model, baseURL string) *Client {
 		key:   strings.TrimSpace(key),
 		model: model,
 		base:  baseURL,
-		http:  &http.Client{Timeout: 90 * time.Second},
+		http:  &http.Client{Timeout: 150 * time.Second},
 	}
 }
 
@@ -97,6 +98,9 @@ func (c *Client) Complete(ctx context.Context, messages []Message) (Result, erro
 	payload, err := json.Marshal(map[string]any{
 		"model": c.model,
 		"input": items,
+		"tools": []map[string]any{
+			{"type": "web_search"},
+		},
 	})
 	if err != nil {
 		return Result{}, apperror.New(http.StatusInternalServerError, "internal_error", "internal error")
@@ -109,14 +113,17 @@ func (c *Client) Complete(ctx context.Context, messages []Message) (Result, erro
 	req.Header.Set("Content-Type", "application/json")
 	res, err := c.http.Do(req)
 	if err != nil {
+		slog.Error("xai request failed", "model", c.model, "error", err)
 		return Result{}, apperror.New(http.StatusBadGateway, "model_unavailable", "the model did not answer")
 	}
 	defer res.Body.Close()
-	raw, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+	raw, err := io.ReadAll(io.LimitReader(res.Body, 2<<20))
 	if err != nil {
+		slog.Error("xai response read failed", "model", c.model, "error", err)
 		return Result{}, apperror.New(http.StatusBadGateway, "model_unavailable", "the model did not answer")
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
+		slog.Error("xai upstream error", "model", c.model, "status", res.StatusCode, "body", string(raw[:min(len(raw), 400)]))
 		return Result{}, apperror.New(http.StatusBadGateway, "model_unavailable", "the model did not answer")
 	}
 	var parsed responseBody
@@ -145,20 +152,29 @@ func (c *Client) Complete(ctx context.Context, messages []Message) (Result, erro
 func readOutput(parsed responseBody) string {
 	var b strings.Builder
 	for _, item := range parsed.Output {
-		if item.Text != "" {
+		if item.Type != "" && item.Type != "message" {
+			continue
+		}
+		if len(item.Content) > 0 {
+			for _, part := range item.Content {
+				if part.Type != "" && part.Type != "output_text" && part.Type != "text" {
+					continue
+				}
+				if strings.TrimSpace(part.Text) == "" {
+					continue
+				}
+				if b.Len() > 0 {
+					b.WriteByte('\n')
+				}
+				b.WriteString(part.Text)
+			}
+			continue
+		}
+		if strings.TrimSpace(item.Text) != "" {
 			if b.Len() > 0 {
 				b.WriteByte('\n')
 			}
 			b.WriteString(item.Text)
-		}
-		for _, part := range item.Content {
-			if strings.TrimSpace(part.Text) == "" {
-				continue
-			}
-			if b.Len() > 0 {
-				b.WriteByte('\n')
-			}
-			b.WriteString(part.Text)
 		}
 	}
 	return strings.TrimSpace(b.String())

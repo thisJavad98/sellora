@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"net/mail"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -42,7 +43,19 @@ func Public(account Account) Account {
 }
 
 func (l *Live) Register(ctx context.Context, email, password, name, locale, userAgent, ip string) (Issued, error) {
-	email, password, name, locale, err := cleanAccount(email, password, name, locale, true)
+	email = strings.ToLower(strings.TrimSpace(email))
+	address, err := mail.ParseAddress(email)
+	if err != nil || address.Address != email || len(email) > 254 {
+		return Issued{}, apperror.New(http.StatusBadRequest, "invalid_email", "enter an email address")
+	}
+	length := utf8.RuneCountInString(password)
+	if length < minPasswordLength || length > maxPasswordLength {
+		return Issued{}, apperror.New(http.StatusBadRequest, "invalid_password", "use a password of 15 to 128 characters")
+	}
+	if isPredictablePassword(password) {
+		return Issued{}, apperror.New(http.StatusBadRequest, "weak_password", "choose a less predictable password")
+	}
+	name, locale, err = cleanProfile(name, locale)
 	if err != nil {
 		return Issued{}, err
 	}
@@ -114,7 +127,7 @@ func (l *Live) UpdateMe(ctx context.Context, rawToken, name, locale string) (Acc
 	if err != nil {
 		return Account{}, err
 	}
-	_, _, name, locale, err = cleanAccount(account.Email, "passwordok", name, locale, true)
+	name, locale, err = cleanProfile(name, locale)
 	if err != nil {
 		return Account{}, err
 	}
@@ -160,26 +173,19 @@ func (l *Live) lookup(ctx context.Context, rawToken string) (string, Account, ti
 	return sessionID, account, expires, nil
 }
 
-func cleanAccount(email, password, name, locale string, requireName bool) (string, string, string, string, error) {
-	email = strings.ToLower(strings.TrimSpace(email))
+func cleanProfile(name, locale string) (string, string, error) {
 	name = strings.TrimSpace(name)
 	locale = strings.TrimSpace(locale)
 	if locale == "" {
 		locale = "en"
 	}
-	if !strings.Contains(email, "@") || strings.ContainsAny(email, " \t") || len(email) > 254 {
-		return "", "", "", "", apperror.New(http.StatusBadRequest, "invalid_email", "enter an email address")
-	}
-	if len(password) < 8 || len(password) > 72 {
-		return "", "", "", "", apperror.New(http.StatusBadRequest, "invalid_password", "use a password of 8 to 72 characters")
-	}
-	if requireName && (utf8.RuneCountInString(name) < 2 || utf8.RuneCountInString(name) > 80) {
-		return "", "", "", "", apperror.New(http.StatusBadRequest, "invalid_name", "enter your name")
+	if length := utf8.RuneCountInString(name); length < 2 || length > 80 {
+		return "", "", apperror.New(http.StatusBadRequest, "invalid_name", "use a name of 2 to 80 characters")
 	}
 	if locale != "en" && locale != "fa" {
-		return "", "", "", "", apperror.New(http.StatusBadRequest, "invalid_locale", "choose English or Persian")
+		return "", "", apperror.New(http.StatusBadRequest, "invalid_locale", "choose English or Persian")
 	}
-	return email, password, name, locale, nil
+	return name, locale, nil
 }
 
 func trimUA(value string) string {

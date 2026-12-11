@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LocaleLink } from "@/components/locale-link";
 import { pathFor, type SiteCopy } from "@/content/copy";
 import "@/styles/shell.css";
@@ -85,12 +85,23 @@ export function ShellFrame({
   title: string;
   children: React.ReactNode;
 }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const stored = window.localStorage.getItem("sellora-theme");
     if (stored === "dark" || stored === "light") setTheme(stored);
   }, []);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return;
+    const bounds = nav.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (item.right > bounds.right) nav.scrollBy({ left: item.right - bounds.right });
+    if (item.left < bounds.left) nav.scrollBy({ left: item.left - bounds.left });
+  }, [current]);
 
   function toggle() {
     const next = theme === "dark" ? "light" : "dark";
@@ -107,8 +118,16 @@ export function ShellFrame({
           <span className="mark" data-mark="arc" aria-hidden="true" />
           {copy.brand}
         </a>
-        <nav className="shell__nav" aria-label={copy.locale === "fa" ? "منوی اصلی" : "Main navigation"}>
-          {links.map(([key, href]) => (
+        <nav ref={navRef} className="shell__nav" aria-label={copy.locale === "fa" ? "منوی اصلی" : "Main navigation"}>
+          <span className="shell__group-label">{copy.locale === "fa" ? "خرید" : "Shopping"}</span>
+          {links.slice(0, 4).map(([key, href]) => (
+            <a key={key} href={pathFor(copy.locale, href)} aria-current={current === key ? "page" : undefined}>
+              <NavIcon name={key} />
+              <span>{labels[key]}</span>
+            </a>
+          ))}
+          <span className="shell__group-label">{copy.locale === "fa" ? "مدیریت" : "Workspace"}</span>
+          {links.slice(4).map(([key, href]) => (
             <a key={key} href={pathFor(copy.locale, href)} aria-current={current === key ? "page" : undefined}>
               <NavIcon name={key} />
               <span>{labels[key]}</span>
@@ -120,7 +139,6 @@ export function ShellFrame({
           <button
             className="shell__theme"
             type="button"
-            aria-pressed={theme === "dark"}
             aria-label={theme === "dark" ? labels.themeLight : labels.themeDark}
             onClick={toggle}
           >

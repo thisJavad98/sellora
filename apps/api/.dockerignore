@@ -1,0 +1,7 @@
+**/*_test.go
+**/.git
+**/.DS_Store
+**/tmp
+**/*.log
+.env
+.env.*
