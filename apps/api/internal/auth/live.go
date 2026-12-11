@@ -50,7 +50,7 @@ func (l *Live) Register(ctx context.Context, email, password, name, locale, user
 	}
 	length := utf8.RuneCountInString(password)
 	if length < minPasswordLength || length > maxPasswordLength {
-		return Issued{}, apperror.New(http.StatusBadRequest, "invalid_password", "use a password of 15 to 128 characters")
+		return Issued{}, apperror.New(http.StatusBadRequest, "invalid_password", "use a password of 8 to 128 characters")
 	}
 	if isPredictablePassword(password) {
 		return Issued{}, apperror.New(http.StatusBadRequest, "weak_password", "choose a less predictable password")

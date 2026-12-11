@@ -8,7 +8,7 @@ type Field = "name" | "email" | "password" | "confirm";
 type Errors = Partial<Record<Field, string>>;
 type AuthCopy = SiteCopy["auth"];
 
-const minPasswordLength = 15;
+const minPasswordLength = 8;
 const maxPasswordLength = 128;
 
 function passwordStrength(password: string) {

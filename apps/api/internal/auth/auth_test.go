@@ -71,7 +71,7 @@ func TestRegisterRejectsShortAndPredictablePasswords(t *testing.T) {
 		password string
 		code     string
 	}{
-		{strings.Repeat("س", 14), "invalid_password"},
+		{strings.Repeat("س", 7), "invalid_password"},
 		{strings.Repeat("س", 129), "invalid_password"},
 		{strings.Repeat("گل", 12), "weak_password"},
 		{"password123456789", "weak_password"},

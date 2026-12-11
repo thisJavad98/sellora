@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { PwaInstall } from "@/components/pwa-install";
+import { ViewportHeight } from "@/components/viewport-height";
 import { getCopy } from "@/content/copy";
 import { isLocale } from "@/i18n/routing";
 import "@/styles/rtl.css";
@@ -112,6 +113,7 @@ export default async function LocaleLayout({
         <link rel="modulepreload" href="/assets/moments/pinned-chapters/moment.js" />
       </head>
       <body>
+        <ViewportHeight />
         {children}
         <PwaInstall copy={copy} />
       </body>

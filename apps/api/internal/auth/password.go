@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	minPasswordLength = 15
+	minPasswordLength = 8
 	maxPasswordLength = 128
 	passwordMemory    = 19 * 1024
 	passwordRounds    = 2
