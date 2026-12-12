@@ -9,6 +9,7 @@ import "@/styles/account.css";
 export function AccountPage({ copy, mode }: { copy: SiteCopy; mode: "login" | "register" }) {
   const t = copy.auth;
   const landing = getHomeCopy(copy.locale);
+  const featured = landing.storyProduct;
   const registering = mode === "register";
 
   return (
@@ -33,8 +34,8 @@ export function AccountPage({ copy, mode }: { copy: SiteCopy; mode: "login" | "r
         </div>
         <aside className="account-preview" aria-label={landing.preview} data-enter-media>
           <Image
-            src="/assets/home/navy-wool-coat.webp"
-            alt={landing.productAlt}
+            src={featured.image}
+            alt={featured.alt}
             fill
             sizes="(max-width: 899px) 1px, (max-width: 1200px) 42vw, 520px"
             unoptimized

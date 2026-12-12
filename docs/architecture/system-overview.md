@@ -14,6 +14,7 @@ All of the code is in `apps/api`.
 | `internal/conversations` | Conversations, messages, citations, feedback, and model runs |
 | `internal/catalog` | Products, variants, images, prices, embeddings |
 | `internal/discovery` | Product search requests and results |
+| `internal/deals` | Public shop prices, compared with the market median |
 | `internal/instagram` | A connected professional account, and content the user or the business supplies |
 | `internal/agents` | B2B sales-agent definitions |
 | `internal/knowledge` | Knowledge bases, and documents or websites a business adds |
@@ -25,7 +26,7 @@ All of the code is in `apps/api`.
 | `internal/jobs` | Asynq queue names and an empty handler map |
 | `internal/platform` | Config, slog, Chi, pgx, Redis, JSON errors |
 
-`internal/agents` was not in the first folder list, but the `/api/v1/agents` routes needed their own domain boundary. Business logic is not implemented in any of these packages.
+`internal/agents` was not in the first folder list, but the `/api/v1/agents` routes needed their own domain boundary. `internal/deals` is the package that reads public prices. The other product packages still return not implemented, except auth and conversations when a database pool exists.
 
 ## Request flow
 
@@ -35,7 +36,7 @@ All of the code is in `apps/api`.
 4. `GET /healthz` reports only that the process is alive. It does not connect to PostgreSQL or Redis.
 5. `GET /readyz` returns `503` when `DATABASE_URL` is empty and says the database is not configured. When the value is set, it pings. Redis is pinged only when `REDIS_URL` is set. A dependency error in the response does not repeat the DSN.
 6. `GET /api/v1/meta` returns the name `sellora-api`, version `0.1.0`, and phase `00`.
-7. Account and conversation routes run when a database pool is configured. Other product routes still return the typed error `not_implemented`, and HTTP translates it to `501`. A conversation run calls the model only after the daily quota check. It does not invent a price or a source link. Search does not return a fake result.
+7. Account and conversation routes run when a database pool is configured. `GET /api/v1/deals` runs without a database. Other product routes still return the typed error `not_implemented`, and HTTP translates it to `501`. A conversation run calls the model only after the daily quota check. It does not invent a price or a source link. Search does not return a fake result. A discount is returned only from prices the public listing published.
 
 The HTTP server uses these timeouts: read 10 seconds, header 5 seconds, write 30 seconds, idle 120 seconds. The conversation event route is not a stream in this phase. When Server-Sent Events are built, that route needs its own timeout.
 

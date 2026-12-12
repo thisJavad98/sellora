@@ -69,6 +69,19 @@ func run() int {
 		}
 	}
 
+	if cfg.RedisURL != "" {
+		client, err := platformredis.NewClient(cfg.RedisURL)
+		if err != nil {
+			logger.Error("redis client init failed", "error", err)
+			ready.PingRedis = func(context.Context) error { return err }
+		} else {
+			defer client.Close()
+			ready.PingRedis = func(ctx context.Context) error {
+				return client.Ping(ctx).Err()
+			}
+		}
+	}
+
 	deps := apihttp.Deps{
 		Config: apihttp.FromConfig(cfg),
 		Logger: logger,
@@ -81,19 +94,6 @@ func run() int {
 			conversations.NewLive(conversations.NewPG(pool), ai.New(cfg.XAIAPIKey, cfg.XAIModel, cfg.XAIBaseURL)),
 			accounts.UserID,
 		)
-	}
-
-	if cfg.RedisURL != "" {
-		client, err := platformredis.NewClient(cfg.RedisURL)
-		if err != nil {
-			logger.Error("redis client init failed", "error", err)
-			ready.PingRedis = func(context.Context) error { return err }
-		} else {
-			defer client.Close()
-			ready.PingRedis = func(ctx context.Context) error {
-				return client.Ping(ctx).Err()
-			}
-		}
 	}
 
 	srv := apihttp.NewServer(cfg.HTTPAddr, apihttp.NewRouter(deps))

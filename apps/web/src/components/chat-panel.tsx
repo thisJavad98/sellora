@@ -303,7 +303,7 @@ function AssistantRichTurn({ body, isFa }: { body: string; isFa: boolean }) {
   );
 }
 
-export function ChatPanel({ copy }: { copy: SiteCopy }) {
+export function ChatPanel({ copy, compact = false }: { copy: SiteCopy; compact?: boolean }) {
   const isFa = copy.locale === "fa";
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -337,6 +337,9 @@ export function ChatPanel({ copy }: { copy: SiteCopy }) {
         "Minimalist navy wool coat with buyer reviews",
         "Compact espresso machine for home use",
       ];
+  const supportSuggestions = isFa
+    ? ["هدفون تا ۲ میلیون", "کیف روزمره", "کفش پیاده‌روی"]
+    : ["Headphones under $100", "Everyday bag", "Walking shoes"];
 
   useEffect(() => {
     let gone = false;
@@ -533,6 +536,20 @@ export function ChatPanel({ copy }: { copy: SiteCopy }) {
   }
 
   if (signedIn === null) {
+    if (compact) return (
+      <div className="support-state" role={notice ? "alert" : "status"}>
+        {notice ? <>
+          <span className="support-state__mark" aria-hidden="true">!</span>
+          <strong>{copy.shell.errorChat}</strong>
+          <button className="btn btn--secondary" type="button" onClick={() => { setNotice(""); setLoadAttempt((attempt) => attempt + 1); }}>{copy.shell.retry}</button>
+        </> : <>
+          <span className="support-state__spinner" aria-hidden="true" />
+          <strong>{isFa ? "در حال آماده‌سازی گفت‌وگو" : "Preparing your chat"}</strong>
+          <span className="support-state__line" />
+          <span className="support-state__line support-state__line--short" />
+        </>}
+      </div>
+    );
     return notice ? (
       <StateFrame message={copy.shell.errorChat} status="error">
         <button className="btn btn--secondary" type="button" onClick={() => {
@@ -544,6 +561,26 @@ export function ChatPanel({ copy }: { copy: SiteCopy }) {
   }
 
   if (signedIn === false) {
+    if (compact) return (
+      <div className="support-guest">
+        <div className="support-guest__body">
+          <span className="support-guest__mark" aria-hidden="true"><span className="mark" data-mark="arc" /></span>
+          <p className="support-guest__eyebrow">{isFa ? "گفت‌وگو با دستیار خرید" : "Shopping assistant"}</p>
+          <h2>{isFa ? "از همین‌جا خرید را شروع کنید" : "Start your next search here"}</h2>
+          <p className="support-guest__description">{isFa ? "کالا و بودجه‌تان را بگویید تا در گفت‌وگوی خرید، گزینه‌ها و قیمت فروشگاه‌ها را بررسی کنید." : "Tell the assistant what you need and your budget to compare products and shop prices in a conversation."}</p>
+          <div className="support-guest__steps" aria-label={isFa ? "مراحل گفت‌وگوی خرید" : "How shopping chat works"}>
+            <span>{isFa ? "کالا" : "Product"}</span><i aria-hidden="true" />
+            <span>{isFa ? "بودجه" : "Budget"}</span><i aria-hidden="true" />
+            <span>{isFa ? "مقایسه" : "Compare"}</span>
+          </div>
+        </div>
+        <div className="support-guest__actions">
+          <a className="btn btn--primary" href={pathFor(copy.locale, "login")}>{copy.signIn}</a>
+          <a className="btn btn--secondary" href={pathFor(copy.locale, "register")}>{copy.auth.switchRegister}</a>
+        </div>
+        <p className="support-guest__footnote">{isFa ? "پس از ورود، گفت‌وگو در چت سلورا ادامه پیدا می‌کند." : "After signing in, continue this conversation in Sellora chat."}</p>
+      </div>
+    );
     return (
       <StateFrame message={copy.shell.chatSignIn}>
         <div className="auth-actions">
@@ -564,7 +601,7 @@ export function ChatPanel({ copy }: { copy: SiteCopy }) {
         />
       ) : null}
 
-      <aside
+      {!compact ? <aside
         id="chat-history"
         className={historyOpen ? "chat-history is-open" : "chat-history"}
         aria-label={isFa ? "تاریخچه گفتگوها" : "Conversation history"}
@@ -636,10 +673,10 @@ export function ChatPanel({ copy }: { copy: SiteCopy }) {
             );
           })}
         </ul>
-      </aside>
+      </aside> : null}
 
-      <div className="chat-stage">
-        <div className="chat-bar">
+      <div className={compact ? "chat-stage support-chat-stage" : "chat-stage"}>
+        {!compact ? <div className="chat-bar">
           <button
             type="button"
             className="chat-history-toggle"
@@ -665,7 +702,7 @@ export function ChatPanel({ copy }: { copy: SiteCopy }) {
           >
             {isFa ? "+ جدید" : "+ New"}
           </button>
-        </div>
+        </div> : null}
 
         <div ref={transcriptRef} className="transcript" aria-live="polite" aria-busy={loadingChat}>
           {turns.length === 0 && !loadingChat ? (
@@ -673,12 +710,16 @@ export function ChatPanel({ copy }: { copy: SiteCopy }) {
               <span className="mark" data-mark="arc" aria-hidden="true" />
               <h2>{isFa ? "دنبال چه کالایی می‌گردید؟" : "What are you shopping for?"}</h2>
               <p className="shell__note">
-                {isFa
+                {compact
+                  ? isFa
+                    ? "کالا و بودجه‌تان را بنویسید تا گزینه‌ها و قیمت فروشگاه‌ها را کنار هم ببینید."
+                    : "Share a product and budget to compare options and shop prices."
+                  : isFa
                   ? "قیمت‌ها، نظرات خریداران و پست‌های اینستاگرام را هم‌زمان بررسی و حداقل ۳ پیشنهاد برتر را با عکس و لینک می‌آورم."
                   : "I search stores and Instagram, compare prices and buyer reviews, and return at least 3 top recommendations with photos and links."}
               </p>
               <div className="chat-chips">
-                {suggestions.map((item) => (
+                {(compact ? supportSuggestions : suggestions).map((item) => (
                   <button
                     key={item}
                     type="button"

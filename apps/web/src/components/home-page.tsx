@@ -2,35 +2,68 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { ActionBar, SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { DealsSection } from "@/components/deals-section";
+import { UserReviews } from "@/components/user-reviews";
+import { SpatialCloset } from "@/components/spatial-closet";
 import { pathFor, type SiteCopy } from "@/content/copy";
 import { getHomeCopy, type HomeCopy } from "@/content/home-copy";
 
 const chapterIds = ["describe", "refine", "match"] as const;
 type Chapter = (typeof chapterIds)[number];
-const coatImage = "/assets/home/navy-wool-coat.webp";
 
-function CoatPhoto({ copy, hero = false }: { copy: HomeCopy; hero?: boolean }) {
+function ProductPhoto({
+  src,
+  alt,
+}: {
+  src: string;
+  alt: string;
+}) {
   return (
     <Image
-      src={coatImage}
-      alt={copy.productAlt}
-      width={800}
-      height={1000}
-      priority={hero}
+      src={src}
+      alt={alt}
+      width={900}
+      height={1350}
       unoptimized
     />
   );
 }
 
-function PreviewBar({ brand, label }: { brand: string; label: string }) {
+function BriefCard({ brand, copy }: { brand: string; copy: HomeCopy }) {
   return (
-    <div className="home-preview__bar">
-      <span className="home-preview__brand">
-        <span className="mark" data-mark="arc" aria-hidden="true" />
-        {brand}
-      </span>
-      <span>{label}</span>
+    <div className="home-brief-card">
+      <div className="home-brief-card__bar">
+        <span className="home-brief-card__brand">
+          <span className="mark" data-mark="arc" aria-hidden="true" />
+          {brand}
+        </span>
+        <span>{copy.preview}</span>
+      </div>
+      <div className="home-brief-card__body">
+        <strong>{copy.brief}</strong>
+        <ul>
+          {copy.criteria.map((criterion) => (
+            <li key={criterion}>{criterion}</li>
+          ))}
+        </ul>
+      </div>
     </div>
+  );
+}
+
+function MatchCard({ copy }: { copy: HomeCopy }) {
+  const coat = copy.storyProduct;
+  return (
+    <article className="home-match">
+      <div className="home-match__photo">
+        <ProductPhoto src={coat.image} alt={coat.alt} />
+      </div>
+      <div className="home-match__copy">
+        <span className="home-match__source">{coat.source}</span>
+        <strong>{coat.name}</strong>
+        <span>{copy.priceUnknown}</span>
+      </div>
+    </article>
   );
 }
 
@@ -38,33 +71,16 @@ function ChapterVisual({ chapter, brand, copy }: { chapter: Chapter; brand: stri
   return (
     <figure className="mo-pc__visual home-story__visual">
       {chapter === "match" ? (
-        <div className="home-result">
-          <div className="home-result__photo"><CoatPhoto copy={copy} /></div>
-          <div className="home-result__copy">
-            <span className="home-result__source">{copy.productSource}</span>
-            <strong>{copy.product}</strong>
-            <span>{copy.priceUnknown}</span>
-          </div>
-        </div>
+        <MatchCard copy={copy} />
+      ) : chapter === "refine" ? (
+        <BriefCard brand={brand} copy={copy} />
       ) : (
-        <div className="home-preview home-preview--chapter">
-          <PreviewBar brand={brand} label={copy.preview} />
-          <div className="home-preview__thread">
-            {chapter === "describe" ? (
-              <>
-                <p className="home-message home-message--you">{copy.ask}</p>
-                <p className="home-message home-message--reply">{copy.answer}</p>
-              </>
-            ) : (
-              <>
-                <p className="home-message home-message--you">{copy.followUp}</p>
-                <div className="home-brief">
-                  <strong>{copy.brief}</strong>
-                  <ul>{copy.criteria.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul>
-                </div>
-              </>
-            )}
-          </div>
+        <div className="home-ask-card">
+          <p className="home-ask-card__you">{copy.ask}</p>
+          <p className="home-ask-card__reply">
+            <span className="mark" data-mark="arc" aria-hidden="true" />
+            {copy.answer}
+          </p>
         </div>
       )}
     </figure>
@@ -74,45 +90,35 @@ function ChapterVisual({ chapter, brand, copy }: { chapter: Chapter; brand: stri
 export function HomePage({ copy }: { copy: SiteCopy }) {
   const { locale, brand } = copy;
   const landing = getHomeCopy(locale);
-  const number = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 });
   const register = pathFor(locale, "register");
 
   return (
     <>
       <SiteHeader copy={copy} home />
       <main className="home-main" id="top" tabIndex={-1}>
-        <section className="hero home-hero ground-inverse" data-enter aria-labelledby="hero-h">
+        <section className="hero home-hero" data-enter aria-labelledby="home-h">
           <div className="wrap">
-            <div className="hero-text home-hero__layout">
-              <div className="home-hero__copy">
-                <h1 id="hero-h">{landing.title[0]} <span>{landing.title[1]}</span></h1>
-                <p className="hero__lead">{landing.description}</p>
-                <div className="btn-row">
-                  <a className="btn btn--primary" href={register}>{copy.primary}</a>
-                  <a className="btn btn--secondary home-hero__watch" href="#conversation">
-                    {landing.watch} <span aria-hidden="true">↓</span>
-                  </a>
-                </div>
+            <div className="home-hero__intro">
+              <h1 id="home-h" data-enter-whole>
+                {landing.title[0]} <span>{landing.title[1]}</span>
+              </h1>
+              <div className="home-hero__actions">
+                <p>{landing.intro}</p>
+                <a className="btn btn--primary" href={register}>{copy.primary}</a>
               </div>
-
-              <div className="home-hero__art hero__media" data-enter-media>
-                <CoatPhoto copy={landing} hero />
-                <div className="home-preview home-preview--hero">
-                  <PreviewBar brand={brand} label={landing.preview} />
-                  <div className="home-preview__thread">
-                    <p className="home-message home-message--you">{landing.ask}</p>
-                    <p className="home-message home-message--reply">
-                      <span className="mark" data-mark="arc" aria-hidden="true" />
-                      {landing.answer}
-                    </p>
-                  </div>
-                </div>
-              </div>
+            </div>
+            <div id="catalog">
+              <SpatialCloset locale={locale} copy={landing.closet} ask={landing.ask} answer={landing.answer} />
             </div>
           </div>
         </section>
 
-        <section className="section home-story" id="conversation" data-moment="pinned-chapters" aria-labelledby="conversation-h">
+        <section
+          className="section home-story"
+          id="conversation"
+          data-moment="pinned-chapters"
+          aria-labelledby="conversation-h"
+        >
           <div className="wrap mo-pc__grid">
             <div className="mo-pc__text">
               <h2 id="conversation-h">{landing.story.title}</h2>
@@ -120,12 +126,8 @@ export function HomePage({ copy }: { copy: SiteCopy }) {
                 {landing.story.steps.map((step, index) => (
                   <li className="mo-pc__step" key={step.title}>
                     <h3>
-                      <span className="home-story__heading">
-                        <span className="home-story__number" aria-hidden="true">{number.format(index + 1)}</span>
-                        {step.title}
-                      </span>
+                      <span className="home-story__heading">{step.title}</span>
                       <a className="home-story__jump" href={`#${chapterIds[index]}`}>
-                        <span className="home-story__number" aria-hidden="true">{number.format(index + 1)}</span>
                         {step.title}
                       </a>
                     </h3>
@@ -138,50 +140,68 @@ export function HomePage({ copy }: { copy: SiteCopy }) {
             <div className="mo-pc__visuals home-story__screen" />
           </div>
           {chapterIds.map((id, index) => (
-            <span key={id} className="home-story__target" id={id} style={{ "--chapter": index } as CSSProperties} />
+            <span
+              key={id}
+              className="home-story__target"
+              id={id}
+              style={{ "--chapter": index } as CSSProperties}
+            />
           ))}
         </section>
 
-        <section className="section home-shops" id="shops" aria-labelledby="shops-h">
-          <div className="wrap grid home-split">
-            <div className="span-6 home-shops__column home-section-copy">
-              <h2 id="shops-h">{landing.shops.title}</h2>
-              <p>{landing.shops.body}</p>
-              <a className="link" href={pathFor(locale, "business")}>{landing.shops.link}</a>
-              <div className="home-shop-panel" id="sources">
-                <div className="home-shop-panel__head">
-                  <span className="mark" data-mark="arc" aria-hidden="true" />
-                  <h3>{landing.shops.panel}</h3>
-                </div>
-                <ul>
-                  {landing.shops.rows.map((row, index) => (
-                    <li key={row.title}>
-                      <span className="home-source-icon" data-source={index} aria-hidden="true" />
-                      <div><strong>{row.title}</strong><span>{row.detail}</span></div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <div className="span-6 home-faq" id="questions">
-              <h3>{landing.faq.title}</h3>
+        <section className="section home-deals" id="deals" aria-labelledby="deals-h">
+          <div className="wrap home-deals__wrap">
+            <header className="home-deals__head">
+              <h2 id="deals-h">{landing.deals.title}</h2>
+              <p>{landing.deals.body}</p>
+            </header>
+            <DealsSection locale={locale} copy={landing.deals} />
+          </div>
+        </section>
+
+        <UserReviews locale={locale} />
+
+        <section className="section home-shops" aria-labelledby="questions-h">
+          <div className="wrap home-shops__strip">
+            <div className="home-faq" id="questions">
+              <h2 id="questions-h">{landing.faq.title}</h2>
               <div className="home-faq__list">
                 {landing.faq.items.map((item, index) => (
                   <details key={item.q} name="home-questions" open={index === 0}>
-                    <summary>{item.q}<span aria-hidden="true" /></summary>
+                    <summary>
+                      {item.q}
+                      <span aria-hidden="true" />
+                    </summary>
                     <div className="home-faq__answer">
                       <p>{item.a}</p>
-                      {"link" in item && <a className="link" href={pathFor(locale, "pricing")}>{item.link}</a>}
+                      {"link" in item && (
+                        <a className="link" href={pathFor(locale, "pricing")}>
+                          {item.link}
+                        </a>
+                      )}
                     </div>
                   </details>
                 ))}
               </div>
-              <a className="link" href={pathFor(locale, "contact")}>{landing.faq.link}</a>
+              <a className="link" href={pathFor(locale, "contact")}>
+                {landing.faq.link}
+              </a>
             </div>
+            <aside className="home-shops__copy" id="shops" aria-labelledby="shops-h">
+              <h3 id="shops-h">{landing.shops.title}</h3>
+              <p>{landing.shops.body}</p>
+              <a className="link" href={pathFor(locale, "business")}>
+                {landing.shops.link}
+              </a>
+            </aside>
           </div>
         </section>
       </main>
-      <SiteFooter copy={{ ...copy, close: landing.close, footerLede: landing.footerLede }} home />
+      <SiteFooter
+        copy={{ ...copy, close: landing.close, footerLede: landing.footerLede }}
+        credits={landing.photoCredits}
+        home
+      />
       <ActionBar copy={copy} />
     </>
   );

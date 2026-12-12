@@ -16,6 +16,7 @@ import (
 	"github.com/sellora/api/internal/billing"
 	"github.com/sellora/api/internal/catalog"
 	"github.com/sellora/api/internal/conversations"
+	"github.com/sellora/api/internal/deals"
 	"github.com/sellora/api/internal/discovery"
 	"github.com/sellora/api/internal/instagram"
 	"github.com/sellora/api/internal/knowledge"
@@ -73,6 +74,8 @@ type Deps struct {
 	Ready         Readiness
 	Auth          *auth.Live
 	Conversations *conversations.Handler
+	// Deals compares public shop prices. Nil uses the public Torob reader.
+	Deals *deals.Service
 }
 
 // Config is the HTTP-facing subset of process configuration.
@@ -116,6 +119,13 @@ func NewRouter(d Deps) http.Handler {
 		conversations.RegisterRoutes(r, d.Conversations)
 		discovery.RegisterRoutes(r)
 		catalog.RegisterRoutes(r)
+		torob := deals.NewTorob(nil)
+		dealSvc := d.Deals
+		if dealSvc == nil {
+			dealSvc = deals.NewService(torob)
+		}
+		deals.RegisterRoutes(r, dealSvc)
+		deals.RegisterShowcase(r, torob)
 		instagram.RegisterRoutes(r)
 		agents.RegisterRoutes(r)
 		knowledge.RegisterRoutes(r)

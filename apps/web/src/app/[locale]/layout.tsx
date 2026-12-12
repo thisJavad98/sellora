@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { PwaInstall } from "@/components/pwa-install";
+import { FloatingSupport } from "@/components/floating-support";
 import { ViewportHeight } from "@/components/viewport-height";
 import { getCopy } from "@/content/copy";
 import { isLocale } from "@/i18n/routing";
 import "@/styles/rtl.css";
 import "@/styles/motion-app.css";
+import "@/styles/support.css";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -40,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: copy.metaTitle,
       description: copy.metaDescription,
       type: "website",
-      images: ["/assets/home/navy-wool-coat.webp"],
+      images: ["/assets/home/scarlet-wool-cape.webp"],
     },
     twitter: { card: "summary_large_image" },
     other: {
@@ -115,6 +117,7 @@ export default async function LocaleLayout({
       <body>
         <ViewportHeight />
         {children}
+        <FloatingSupport copy={copy} />
         <PwaInstall copy={copy} />
       </body>
     </html>

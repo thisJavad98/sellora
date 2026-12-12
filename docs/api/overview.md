@@ -4,6 +4,10 @@ The full contract is in `apps/api/api/openapi.yaml` and its OpenAPI version is `
 
 When the process has a database pool, account routes and conversation routes do their work. Register and login set `sellora_session`. `POST /api/v1/conversations/{id}/runs` calls the model after a quota check. Without a database pool those same routes still return `501`. The routes listed later in this document as `501` stay unwired either way.
 
+`GET /api/v1/deals` does not use the database. It reads public shop listings, compares each cheapest price with the market median, and returns up to twelve verified offers in descending discount order. Prices are integer IRR minor units (1 toman = 10 rials). A failed read returns `503` with code `source_unavailable` if there is no recent result. An empty `deals` array means the check ran and nothing passed the comparison.
+
+`GET /api/v1/showcase` returns up to eight public products from Torob. Each listing includes its name, image, product link, listed price in toman, and whether it belongs to the winter selection. A successful response is reused for ten minutes. If Torob fails, the API can serve a result that is less than thirty minutes old. With no recent result, it returns `503` with code `source_unavailable`.
+
 ## Healthy responses
 
 `GET /healthz` and `GET /readyz`, when ready, return this body:
@@ -30,6 +34,7 @@ Every error, including an unimplemented route, has this shape:
 | --- | --- | --- |
 | `not_implemented` | 501 | The route is registered and the operation is not performed |
 | `not_ready` | 503 | The database is not configured, or a dependency did not answer |
+| `source_unavailable` | 503 | The public product or price source did not answer |
 | `not_found` | 404 | The route is not registered |
 | `method_not_allowed` | 405 | The route exists and the HTTP method does not |
 | `internal_error` | 500 | An unexpected error, including a panic |
@@ -40,25 +45,11 @@ If a service that should return `501` returns a `nil` error, HTTP writes `intern
 
 None of these return product data, a session, or a model result.
 
-- `POST /api/v1/auth/register`
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/logout`
-- `POST /api/v1/auth/refresh`
-- `GET /api/v1/auth/me`
 - `POST /api/v1/organizations`
 - `GET /api/v1/organizations`
 - `GET /api/v1/organizations/{id}`
 - `PATCH /api/v1/organizations/{id}`
 - `POST /api/v1/organizations/{id}/invitations`
-- `POST /api/v1/conversations`
-- `GET /api/v1/conversations`
-- `GET /api/v1/conversations/{id}`
-- `DELETE /api/v1/conversations/{id}`
-- `GET /api/v1/conversations/{id}/messages`
-- `POST /api/v1/conversations/{id}/messages`
-- `POST /api/v1/conversations/{id}/runs`
-- `GET /api/v1/conversations/{id}/runs/{runId}/events`
-- `POST /api/v1/conversations/{id}/runs/{runId}/cancel`
 - `POST /api/v1/search`
 - `GET /api/v1/search/{id}`
 - `GET /api/v1/search/{id}/results`

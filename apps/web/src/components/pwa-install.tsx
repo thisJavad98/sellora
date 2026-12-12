@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { SiteCopy } from "@/content/copy";
 import "@/styles/pwa-install.css";
@@ -80,7 +81,7 @@ export function PwaInstall({ copy }: { copy: SiteCopy }) {
     <div className="pwa-install" role="dialog" aria-modal="true" aria-labelledby="pwa-install-title">
       <div className="pwa-install__panel">
         <div className="pwa-install__mark" aria-hidden="true">
-          <img src="/icons/icon-192.png" alt="" width={56} height={56} />
+          <Image src="/icons/icon-192.png" alt="" width={56} height={56} unoptimized />
         </div>
         <p className="pwa-install__eyebrow">{t.eyebrow}</p>
         <h2 id="pwa-install-title" className="pwa-install__title">

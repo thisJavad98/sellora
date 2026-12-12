@@ -1,0 +1,69 @@
+{
+  "note": "Stand-in product photographs for the marketing home. Replace with shop catalog photos when connected.",
+  "photos": [
+    {
+      "file": "scarlet-wool-cape.webp",
+      "title": "Red Coat in Wool designed by Sybil Connolly - Full Length Front",
+      "by": "Hunt Museum and Inés Rivilla López",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Red_Coat_in_Wool_designed_by_Sybil_Connolly_-_Full_Lenght_Front.jpg"
+    },
+    {
+      "file": "brown-leather-duffel.webp",
+      "title": "Leather duffel bag on the ground",
+      "by": "Harsh Jadav",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:Leather_duffel_bag_on_the_ground.jpg"
+    },
+    {
+      "file": "brown-leather-derbies.webp",
+      "title": "Mens brown derby leather shoes",
+      "by": "Ch Th Jo",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Mens_brown_derby_leather_shoes.jpg"
+    },
+    {
+      "file": "alpaca-wool-scarf.webp",
+      "title": "Alpaca wool scarf",
+      "by": "Deryck Chan",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Alpaca_wool_scarf.JPG"
+    },
+    {
+      "file": "brown-leather-boots.webp",
+      "title": "Brown leather boots on a wood floor (Unsplash)",
+      "by": "Radek Skrzypczak",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:Brown_leather_boots_on_a_wood_floor_(Unsplash).jpg"
+    },
+    {
+      "file": "pilot-bund-watch.webp",
+      "title": "Pilot watch on a bund strap",
+      "by": "AfterMinute",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Pilot_watch_on_a_bund_strap.jpg"
+    },
+    {
+      "file": "tooled-leather-satchel.webp",
+      "title": "Leather handbag by Les cuirs d'Agathe (DSC07738)",
+      "by": "Trougnouf (Benoit Brummer), Les cuirs d'Agathe",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Leather_handbag_by_Les_cuirs_d'Agathe_(DSC07738).jpg"
+    },
+    {
+      "file": "violet-knit-scarf.webp",
+      "title": "Purple heather pure wool infinity scarf",
+      "by": "smittenkittenorig",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Purple_heather_pure_wool_infinity_scarf.jpg"
+    }
+  ]
+}

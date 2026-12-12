@@ -8,6 +8,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const copy = getCopy(locale);
   const landing = getHomeCopy(copy.locale);
+  const featured = landing.storyProduct;
   const title = `${copy.brand} | ${landing.title.join(" ")}`;
   const description = landing.description;
   return {
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       description,
       type: "website",
       locale: copy.locale === "fa" ? "fa_IR" : "en_US",
-      images: [{ url: "/assets/home/navy-wool-coat.webp", alt: landing.productAlt }],
+      images: [{ url: featured.image, alt: featured.alt }],
     },
   };
 }

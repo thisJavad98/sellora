@@ -85,6 +85,74 @@ paths:
                 name: sellora-api
                 version: 0.1.0
                 phase: "00"
+  /api/v1/deals:
+    get:
+      operationId: listDeals
+      tags: [deals]
+      summary: Offers under the public market price
+      description: |
+        Reads public shop listings and returns an offer only when at least five shops
+        publish a reliable price, a second shop confirms the cheap price, and that price
+        is between 10% and 40% under the median. Amounts are IRR minor units (1 toman = 10 rials).
+        Returns up to twelve offers in descending discount order. Does not use the database.
+      responses:
+        "200":
+          description: The check finished. deals is empty when nothing was worth buying.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealList"
+        "503":
+          description: The public price check did not answer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error:
+                  code: source_unavailable
+                  message: discount check did not answer
+  /api/v1/showcase:
+    get:
+      operationId: listShowcaseProducts
+      tags: [deals]
+      summary: Public storefront products
+      description: Returns up to eight products from Torob with current listed prices in toman. Results refresh every ten minutes. A recent successful result may be served for up to thirty minutes if the source fails.
+      responses:
+        "200":
+          description: The web storefront was checked. The products array can be empty.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [source, checked_at, products]
+                properties:
+                  source:
+                    type: string
+                    enum: [torob]
+                  checked_at:
+                    type: string
+                    format: date-time
+                  products:
+                    type: array
+                    maxItems: 8
+                    items:
+                      type: object
+                      required: [id, name, image_url, page_url, price_toman, winter]
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        alternate_name: { type: string }
+                        image_url: { type: string, format: uri }
+                        page_url: { type: string, format: uri }
+                        price_toman: { type: integer, minimum: 1 }
+                        winter: { type: boolean }
+        "503":
+          description: The public storefront source did not answer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/auth/register:
     post:
       operationId: register
@@ -649,7 +717,7 @@ components:
       properties:
         code:
           type: string
-          description: Stable machine code such as not_implemented, not_ready, not_found, method_not_allowed, or internal_error.
+          description: Stable machine code such as not_implemented, not_ready, source_unavailable, not_found, method_not_allowed, or internal_error.
           examples: [not_implemented, not_ready]
         message:
           type: string
@@ -675,3 +743,47 @@ components:
         phase:
           type: string
           const: "00"
+    DealList:
+      type: object
+      additionalProperties: false
+      required: [checked_at, currency, deals]
+      properties:
+        checked_at:
+          type: string
+          format: date-time
+        currency:
+          type: string
+          const: IRR
+        deals:
+          type: array
+          maxItems: 12
+          items:
+            $ref: "#/components/schemas/Deal"
+    Deal:
+      type: object
+      additionalProperties: false
+      required: [id, name, image_url, page_url, shop, offer_minor, market_minor, savings_minor, discount_bps, shop_count]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        image_url:
+          type: string
+        page_url:
+          type: string
+        shop:
+          type: string
+        offer_minor:
+          type: integer
+          description: Current price in rials.
+        market_minor:
+          type: integer
+          description: Median of the reliable shop prices, in rials.
+        savings_minor:
+          type: integer
+        discount_bps:
+          type: integer
+          description: Gap under the median, in basis points.
+        shop_count:
+          type: integer

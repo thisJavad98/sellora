@@ -6,7 +6,7 @@ Every route exists for `en` (left to right) and `fa` (right to left). The home p
 
 | Route | What it is | What it is not |
 | --- | --- | --- |
-| `/` home | Hero, a conversation frame with two cards (one source link, one unknown price), three steps, a stores section, questions | Fake counts, a price, a customer logo |
+| `/` home | Dark shop-window hero, ask-to-match steps, a discounts section of public offers under the market median, short shops strip, questions. Closet stand-ins keep an unknown price | Fake counts, an invented price, a customer logo |
 | `/features` | The same visual system, shorter | A made-up metric |
 | `/pricing` | Three names: personal, store, company. The amount is settled with a pilot and is not priced yet | Any amount |
 | `/business` | Catalog, knowledge, conversations, leads | A widget snippet that works |
@@ -32,4 +32,4 @@ The shells use the agreed color variables. The light and dark switch lives only 
 
 ## Still not built
 
-A live response stream, a session, an approved price, a widget embed, and a real read of a website, a catalog, or a Reel.
+A live response stream, a widget embed, a connected shop catalog, and a Reel import. The discounts section does read public shop prices.

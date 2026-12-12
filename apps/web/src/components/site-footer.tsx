@@ -1,12 +1,13 @@
 import { pathFor, type SiteCopy } from "@/content/copy";
 
 function anchor(home: boolean, locale: string, href: string) {
+  if (href === "#sources") return pathFor(locale, "features");
   if (href === "#contact") return home ? pathFor(locale, "contact") : href;
   if (href.startsWith("#")) return home ? href : `/${locale}${href}`;
   return href;
 }
 
-export function SiteFooter({ copy, home }: { copy: SiteCopy; home: boolean }) {
+export function SiteFooter({ copy, home, credits }: { copy: SiteCopy; home: boolean; credits?: string }) {
   const locale = copy.locale;
   return (
     <footer className="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
@@ -40,6 +41,7 @@ export function SiteFooter({ copy, home }: { copy: SiteCopy; home: boolean }) {
           </div>
           <div className="footer__legal">
             <span>© 2026 {copy.brand} &nbsp; <a href={pathFor(locale, "privacy")}>{copy.privacy}</a> &nbsp; <a href={pathFor(locale, "terms")}>{copy.terms}</a></span>
+            {credits ? <a className="footer__credits" href="/assets/home/credits.json">{credits}</a> : null}
             <div className="socials" />
           </div>
         </div>
@@ -50,7 +52,7 @@ export function SiteFooter({ copy, home }: { copy: SiteCopy; home: boolean }) {
 
 export function ActionBar({ copy }: { copy: SiteCopy }) {
   return (
-    <nav className="actionbar home-actionbar ground-inverse" aria-label={copy.locale === "fa" ? "دسترسی سریع" : "Quick actions"}>
+    <nav className="actionbar home-actionbar ground-inverse" data-bar="hidden" inert aria-label={copy.locale === "fa" ? "دسترسی سریع" : "Quick actions"}>
       <a className="btn btn--primary" href={pathFor(copy.locale, "register")}>{copy.primary}</a>
     </nav>
   );
