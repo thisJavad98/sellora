@@ -54,7 +54,7 @@ export function SpatialCloset({
 
   useEffect(() => {
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 12000);
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
     let active = true;
 
     async function load() {

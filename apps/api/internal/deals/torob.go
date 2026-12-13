@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -31,7 +32,23 @@ type Torob struct {
 // NewTorob uses the public Torob API. A nil client gets an eight-second timeout.
 func NewTorob(client *http.Client) *Torob {
 	if client == nil {
-		client = &http.Client{Timeout: 8 * time.Second}
+		// Dial and header deadlines stop a stalled product source from holding
+		// the request open until the browser gives up.
+		client = &http.Client{
+			Timeout: 8 * time.Second,
+			Transport: &http.Transport{
+				Proxy: http.ProxyFromEnvironment,
+				DialContext: (&net.Dialer{
+					Timeout:   4 * time.Second,
+					KeepAlive: 30 * time.Second,
+				}).DialContext,
+				ForceAttemptHTTP2:     true,
+				TLSHandshakeTimeout:   4 * time.Second,
+				ResponseHeaderTimeout: 6 * time.Second,
+				ExpectContinueTimeout: 1 * time.Second,
+				IdleConnTimeout:       30 * time.Second,
+			},
+		}
 	}
 	return &Torob{
 		API:    "https://api.torob.com",

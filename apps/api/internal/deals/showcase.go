@@ -113,28 +113,35 @@ type showcaseCache struct {
 
 func (c *showcaseCache) list(ctx context.Context) (time.Time, []showcaseProduct, error) {
 	c.mu.Lock()
-	defer c.mu.Unlock()
-
 	if err := ctx.Err(); err != nil {
+		c.mu.Unlock()
 		return time.Time{}, nil, err
 	}
 	now := time.Now()
-	if now.Sub(c.at) < 10*time.Minute {
-		return c.at, c.next(), nil
+	if !c.at.IsZero() && now.Sub(c.at) < 10*time.Minute {
+		at, items := c.at, c.next()
+		c.mu.Unlock()
+		return at, items, nil
 	}
 	if now.Before(c.retryAt) {
-		if now.Sub(c.at) < 30*time.Minute {
-			return c.at, c.next(), nil
+		if !c.at.IsZero() && now.Sub(c.at) < 30*time.Minute {
+			at, items := c.at, c.next()
+			c.mu.Unlock()
+			return at, items, nil
 		}
+		c.mu.Unlock()
 		return time.Time{}, nil, errors.New("catalog source temporarily unavailable")
 	}
+	c.mu.Unlock()
 
 	products, err := c.source.showcase(ctx)
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	if err != nil {
 		if ctx.Err() == nil {
 			c.retryAt = time.Now().Add(2 * time.Second)
 		}
-		if now.Sub(c.at) < 30*time.Minute {
+		if !c.at.IsZero() && time.Since(c.at) < 30*time.Minute {
 			return c.at, c.next(), nil
 		}
 		return time.Time{}, nil, err

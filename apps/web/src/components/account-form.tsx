@@ -82,7 +82,17 @@ function PasswordField({
   );
 }
 
-export function AccountForm({ copy, mode }: { copy: SiteCopy; mode: "login" | "register" }) {
+export function AccountForm({
+  copy,
+  mode,
+  onSuccess,
+  onSwitch,
+}: {
+  copy: SiteCopy;
+  mode: "login" | "register";
+  onSuccess?: () => void;
+  onSwitch?: () => void;
+}) {
   const t = copy.auth;
   const registering = mode === "register";
   const [errors, setErrors] = useState<Errors>({});
@@ -176,6 +186,10 @@ export function AccountForm({ copy, mode }: { copy: SiteCopy; mode: "login" | "r
         }),
       });
       if (response.ok) {
+        if (onSuccess) {
+          onSuccess();
+          return;
+        }
         window.location.assign(pathFor(copy.locale, "chat"));
         return;
       }
@@ -252,9 +266,15 @@ export function AccountForm({ copy, mode }: { copy: SiteCopy; mode: "login" | "r
       </form>
       <p className="account-form__switch">
         {registering ? t.haveAccount : t.newHere}{" "}
-        <a href={pathFor(copy.locale, registering ? "login" : "register")}>
-          {registering ? t.switchLogin : t.switchRegister}
-        </a>
+        {onSwitch ? (
+          <button type="button" onClick={onSwitch}>
+            {registering ? t.switchLogin : t.switchRegister}
+          </button>
+        ) : (
+          <a href={pathFor(copy.locale, registering ? "login" : "register")}>
+            {registering ? t.switchLogin : t.switchRegister}
+          </a>
+        )}
       </p>
     </>
   );

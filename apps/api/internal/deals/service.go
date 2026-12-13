@@ -36,17 +36,24 @@ func NewService(src Source) *Service {
 // List returns offers worth buying. A failed scan reuses a result from the last half hour.
 func (s *Service) List(ctx context.Context) (Result, error) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	now := s.now()
 	if s.have && now.Sub(s.at) < s.ttl {
-		return Result{CheckedAt: s.at, Deals: cloneDeals(s.deals)}, nil
+		result := Result{CheckedAt: s.at, Deals: cloneDeals(s.deals)}
+		s.mu.Unlock()
+		return result, nil
 	}
-	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	staleOK := s.have && now.Sub(s.at) < 30*time.Minute
+	stale := Result{CheckedAt: s.at, Deals: cloneDeals(s.deals)}
+	s.mu.Unlock()
+
+	// The catalog read stays off the lock so one slow source cannot stop
+	// every other product request from getting a response.
+	ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
 	defer cancel()
 	listings, err := s.src.Scan(ctx)
 	if err != nil {
-		if s.have && now.Sub(s.at) < 30*time.Minute {
-			return Result{CheckedAt: s.at, Deals: cloneDeals(s.deals)}, nil
+		if staleOK {
+			return stale, nil
 		}
 		return Result{}, err
 	}
@@ -57,10 +64,14 @@ func (s *Service) List(ctx context.Context) (Result, error) {
 		}
 	}
 	ranked := Rank(found)
+	checked := s.now()
+	s.mu.Lock()
 	s.deals = ranked
-	s.at = now
+	s.at = checked
 	s.have = true
-	return Result{CheckedAt: now, Deals: cloneDeals(ranked)}, nil
+	result := Result{CheckedAt: checked, Deals: cloneDeals(ranked)}
+	s.mu.Unlock()
+	return result, nil
 }
 
 func cloneDeals(in []Deal) []Deal {

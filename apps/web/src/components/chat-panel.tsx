@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AccountForm } from "@/components/account-form";
 import { StateFrame } from "@/components/state-frame";
 import { pathFor, type SiteCopy } from "@/content/copy";
 import { api, readError } from "@/lib/api";
@@ -303,9 +304,10 @@ function AssistantRichTurn({ body, isFa }: { body: string; isFa: boolean }) {
   );
 }
 
-export function ChatPanel({ copy, compact = false }: { copy: SiteCopy; compact?: boolean }) {
+export function ChatPanel({ copy, compact = false, fresh = false }: { copy: SiteCopy; compact?: boolean; fresh?: boolean }) {
   const isFa = copy.locale === "fa";
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [conversationID, setConversationID] = useState("");
@@ -355,6 +357,13 @@ export function ChatPanel({ copy, compact = false }: { copy: SiteCopy; compact?:
           setNotice(fallback);
           return;
         }
+        if (fresh) {
+          setSignedIn(true);
+          setConversations([]);
+          setConversationID("");
+          setTurns([]);
+          return;
+        }
         const listed = await api("/api/v1/conversations");
         if (gone) return;
         if (!listed.ok) {
@@ -396,7 +405,13 @@ export function ChatPanel({ copy, compact = false }: { copy: SiteCopy; compact?:
     return () => {
       gone = true;
     };
-  }, [fallback, loadAttempt]);
+  }, [fallback, fresh, loadAttempt]);
+
+  useEffect(() => {
+    if (!fresh || signedIn === null) return;
+    const selector = signedIn ? "#ask" : "#email";
+    document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+  }, [authMode, fresh, signedIn]);
 
   useEffect(() => {
     if (!historyOpen) return;
@@ -495,11 +510,23 @@ export function ChatPanel({ copy, compact = false }: { copy: SiteCopy; compact?:
 
   async function sendMessage(rawBody: string) {
     const body = rawBody.trim();
-    if (!conversationID || body.length < 1 || pending) return;
+    if (body.length < 1 || pending) return;
     setPending(true);
     setNotice("");
     try {
-      const posted = await api(`/api/v1/conversations/${conversationID}/messages`, {
+      let id = conversationID;
+      if (!id) {
+        const created = await api("/api/v1/conversations", { method: "POST", body: JSON.stringify({ title: "" }) });
+        if (!created.ok) {
+          setNotice(await readError(created, fallback));
+          return;
+        }
+        const createdItem = (await created.json()) as ConversationSummary;
+        id = createdItem.id;
+        setConversationID(id);
+        setConversations((prev) => [createdItem, ...prev.filter((item) => item.id !== id)]);
+      }
+      const posted = await api(`/api/v1/conversations/${id}/messages`, {
         method: "POST",
         body: JSON.stringify({ body }),
       });
@@ -511,12 +538,12 @@ export function ChatPanel({ copy, compact = false }: { copy: SiteCopy; compact?:
       setDraft((current) => (current.trim() === body ? "" : current));
       setTurns((current) => [...current, saved]);
       setConversations((prev) => {
-        const current = prev.find((c) => c.id === conversationID);
+        const current = prev.find((c) => c.id === id);
         const nextTitle = current?.title ? current.title : body.slice(0, 80);
-        const updated: ConversationSummary = { id: conversationID, title: nextTitle, status: current?.status };
-        return [updated, ...prev.filter((c) => c.id !== conversationID)];
+        const updated: ConversationSummary = { id, title: nextTitle, status: current?.status };
+        return [updated, ...prev.filter((c) => c.id !== id)];
       });
-      const run = await api(`/api/v1/conversations/${conversationID}/runs`, { method: "POST" });
+      const run = await api(`/api/v1/conversations/${id}/runs`, { method: "POST" });
       if (!run.ok) {
         setNotice(await readError(run, fallback));
         return;
@@ -562,23 +589,25 @@ export function ChatPanel({ copy, compact = false }: { copy: SiteCopy; compact?:
 
   if (signedIn === false) {
     if (compact) return (
-      <div className="support-guest">
-        <div className="support-guest__body">
-          <span className="support-guest__mark" aria-hidden="true"><span className="mark" data-mark="arc" /></span>
-          <p className="support-guest__eyebrow">{isFa ? "گفت‌وگو با دستیار خرید" : "Shopping assistant"}</p>
-          <h2>{isFa ? "از همین‌جا خرید را شروع کنید" : "Start your next search here"}</h2>
-          <p className="support-guest__description">{isFa ? "کالا و بودجه‌تان را بگویید تا در گفت‌وگوی خرید، گزینه‌ها و قیمت فروشگاه‌ها را بررسی کنید." : "Tell the assistant what you need and your budget to compare products and shop prices in a conversation."}</p>
-          <div className="support-guest__steps" aria-label={isFa ? "مراحل گفت‌وگوی خرید" : "How shopping chat works"}>
-            <span>{isFa ? "کالا" : "Product"}</span><i aria-hidden="true" />
-            <span>{isFa ? "بودجه" : "Budget"}</span><i aria-hidden="true" />
-            <span>{isFa ? "مقایسه" : "Compare"}</span>
-          </div>
+      <div className="support-auth">
+        <div className="support-auth__card">
+          <p className="support-auth__eyebrow">{isFa ? "گفت‌وگو با دستیار خرید" : "Shopping assistant"}</p>
+          <h2>{authMode === "register" ? copy.auth.registerTitle : copy.auth.loginTitle}</h2>
+          <p>{authMode === "register" ? copy.auth.registerLede : copy.auth.loginLede}</p>
+          <AccountForm
+            key={authMode}
+            copy={copy}
+            mode={authMode}
+            onSuccess={() => {
+              setSignedIn(true);
+              setConversations([]);
+              setConversationID("");
+              setTurns([]);
+              setNotice("");
+            }}
+            onSwitch={() => setAuthMode((mode) => (mode === "login" ? "register" : "login"))}
+          />
         </div>
-        <div className="support-guest__actions">
-          <a className="btn btn--primary" href={pathFor(copy.locale, "login")}>{copy.signIn}</a>
-          <a className="btn btn--secondary" href={pathFor(copy.locale, "register")}>{copy.auth.switchRegister}</a>
-        </div>
-        <p className="support-guest__footnote">{isFa ? "پس از ورود، گفت‌وگو در چت سلورا ادامه پیدا می‌کند." : "After signing in, continue this conversation in Sellora chat."}</p>
       </div>
     );
     return (
@@ -724,7 +753,7 @@ export function ChatPanel({ copy, compact = false }: { copy: SiteCopy; compact?:
                     key={item}
                     type="button"
                     className="chat-chip"
-                    disabled={pending || !conversationID}
+                    disabled={pending}
                     onClick={() => void sendMessage(item)}
                   >
                     {item}
@@ -781,7 +810,7 @@ export function ChatPanel({ copy, compact = false }: { copy: SiteCopy; compact?:
             className="composer__send"
             type="submit"
             aria-label={send}
-            disabled={pending || !conversationID || !draft.trim()}
+            disabled={pending || !draft.trim()}
           >
             {pending ? (
               <span className="composer__spin" aria-hidden="true" />
