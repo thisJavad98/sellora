@@ -8,6 +8,7 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"net/http/cookiejar"
 	"net/url"
 	"strings"
 	"sync"
@@ -48,6 +49,11 @@ func NewTorob(client *http.Client) *Torob {
 				ExpectContinueTimeout: 1 * time.Second,
 				IdleConnTimeout:       30 * time.Second,
 			},
+		}
+		// Torob sets a search session cookie. Later calls from this process
+		// send it back; without it the source answers 490.
+		if jar, err := cookiejar.New(nil); err == nil {
+			client.Jar = jar
 		}
 	}
 	return &Torob{
@@ -246,6 +252,8 @@ func (t *Torob) get(ctx context.Context, endpoint string, dest any) error {
 		return err
 	}
 	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Accept-Language", "fa-IR,fa;q=0.9")
+	req.Header.Set("Referer", t.Web+"/")
 	req.Header.Set("User-Agent", "Sellora/0.1 (public price check)")
 	res, err := t.Client.Do(req)
 	if err != nil {
