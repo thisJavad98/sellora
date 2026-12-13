@@ -57,22 +57,11 @@ func (t *Torob) showcase(ctx context.Context) ([]showcaseProduct, error) {
 	for i, result := range results {
 		start := len(products)
 		for _, item := range result.items {
-			name := strings.Join(strings.Fields(item.Name1), " ")
-			if item.RandomKey == "" || seen[item.RandomKey] || name == "" || item.IsAdv || suspiciousName(name) {
+			product, ok := t.showcaseProductFrom(item, showcaseQueries[i].winter, seen)
+			if !ok {
 				continue
 			}
-			page, pageOK := t.page(item.WebPath)
-			image := safeImage(item.ImageURL)
-			price, priceOK := tomanFrom(item.Price)
-			if !pageOK || image == "" || !priceOK || item.PriceMode != "active" {
-				continue
-			}
-
-			seen[item.RandomKey] = true
-			products = append(products, showcaseProduct{
-				ID: item.RandomKey, Name: name, AlternateName: strings.Join(strings.Fields(item.Name2), " "),
-				ImageURL: image, PageURL: page, PriceToman: price, Winter: showcaseQueries[i].winter,
-			})
+			products = append(products, product)
 			if len(products)-start == 4 {
 				break
 			}
@@ -86,6 +75,24 @@ func (t *Torob) showcase(ctx context.Context) ([]showcaseProduct, error) {
 		}
 	}
 	return products, nil
+}
+
+func (t *Torob) showcaseProductFrom(item searchItem, winter bool, seen map[string]bool) (showcaseProduct, bool) {
+	name := strings.Join(strings.Fields(item.Name1), " ")
+	if item.RandomKey == "" || seen[item.RandomKey] || name == "" || item.IsAdv || suspiciousName(name) {
+		return showcaseProduct{}, false
+	}
+	page, pageOK := t.page(item.WebPath)
+	image := safeImage(item.ImageURL)
+	price, priceOK := tomanFrom(item.Price)
+	if !pageOK || image == "" || !priceOK || item.PriceMode != "active" {
+		return showcaseProduct{}, false
+	}
+	seen[item.RandomKey] = true
+	return showcaseProduct{
+		ID: item.RandomKey, Name: name, AlternateName: strings.Join(strings.Fields(item.Name2), " "),
+		ImageURL: image, PageURL: page, PriceToman: price, Winter: winter,
+	}, true
 }
 
 // RegisterShowcase serves public listings without applying the discount thresholds.
@@ -103,6 +110,8 @@ func RegisterShowcase(r chi.Router, source *Torob) {
 		})
 	})
 }
+
+var warnShowcaseSaved sync.Once
 
 type showcaseCache struct {
 	source   *Torob
@@ -132,6 +141,9 @@ func (c *showcaseCache) list(ctx context.Context) (time.Time, []showcaseProduct,
 			return at, items, nil
 		}
 		c.mu.Unlock()
+		if at, items, ok := fallbackShowcase(); ok {
+			return at, items, nil
+		}
 		return time.Time{}, nil, errors.New("catalog source temporarily unavailable")
 	}
 	c.mu.Unlock()
@@ -141,10 +153,20 @@ func (c *showcaseCache) list(ctx context.Context) (time.Time, []showcaseProduct,
 	defer c.mu.Unlock()
 	if err != nil {
 		if ctx.Err() == nil {
-			c.retryAt = time.Now().Add(2 * time.Second)
+			wait := 2 * time.Second
+			if challenged(err) {
+				wait = torobChallengeCooldown
+			}
+			c.retryAt = time.Now().Add(wait)
 		}
 		if !c.at.IsZero() && time.Since(c.at) < 30*time.Minute {
 			return c.at, c.next(), nil
+		}
+		if at, items, ok := fallbackShowcase(); ok {
+			warnShowcaseSaved.Do(func() {
+				slog.Warn("showcase source failed", "error", err, "served", "saved")
+			})
+			return at, items, nil
 		}
 		return time.Time{}, nil, err
 	}

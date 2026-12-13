@@ -16,9 +16,10 @@ import (
 )
 
 const (
-	torobBodyLimit       = 2 << 20
-	dealProductsPerQuery = 4
-	dealDetailWorkers    = 6
+	torobBodyLimit         = 2 << 20
+	dealProductsPerQuery   = 4
+	dealDetailWorkers      = 6
+	torobChallengeCooldown = 30 * time.Minute
 )
 
 // Torob reads the public Torob storefront JSON and returns shop prices.
@@ -28,6 +29,14 @@ type Torob struct {
 	Web     string
 	Client  *http.Client
 	Queries []string
+
+	// The first call decides whether this process may fan out. A challenged
+	// address must not start the rest of the burst; extra calls extend the block.
+	gate       sync.Mutex
+	wait       sync.Cond
+	probing    bool
+	open       bool
+	pauseUntil time.Time
 }
 
 // NewTorob uses the public Torob API. A nil client gets an eight-second timeout.
@@ -56,7 +65,7 @@ func NewTorob(client *http.Client) *Torob {
 			client.Jar = jar
 		}
 	}
-	return &Torob{
+	torob := &Torob{
 		API:    "https://api.torob.com",
 		Web:    "https://torob.com",
 		Client: client,
@@ -73,6 +82,8 @@ func NewTorob(client *http.Client) *Torob {
 			"جارو شارژی",
 		},
 	}
+	torob.wait.L = &torob.gate
+	return torob
 }
 
 type searchHit struct {
@@ -247,6 +258,58 @@ func (t *Torob) details(ctx context.Context, hit searchHit) (Listing, error) {
 }
 
 func (t *Torob) get(ctx context.Context, endpoint string, dest any) error {
+	probe, err := t.enter()
+	if err != nil {
+		return err
+	}
+	err = t.fetch(ctx, endpoint, dest)
+	t.finish(probe, err)
+	return err
+}
+
+// enter lets one request through while the process has not yet seen a normal answer.
+func (t *Torob) enter() (bool, error) {
+	t.gate.Lock()
+	defer t.gate.Unlock()
+	for {
+		if !t.pauseUntil.IsZero() && time.Now().Before(t.pauseUntil) {
+			return false, fmt.Errorf("torob status 490")
+		}
+		if !t.pauseUntil.IsZero() {
+			t.pauseUntil = time.Time{}
+			t.open = false
+		}
+		if t.open {
+			return false, nil
+		}
+		if !t.probing {
+			t.probing = true
+			return true, nil
+		}
+		t.wait.Wait()
+	}
+}
+
+func (t *Torob) finish(probe bool, err error) {
+	t.gate.Lock()
+	defer t.gate.Unlock()
+	if challenged(err) {
+		t.open = false
+		t.pauseUntil = time.Now().Add(torobChallengeCooldown)
+	} else if probe {
+		t.open = true
+	}
+	if probe {
+		t.probing = false
+		t.wait.Broadcast()
+	}
+}
+
+func challenged(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "torob status 490")
+}
+
+func (t *Torob) fetch(ctx context.Context, endpoint string, dest any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return err

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -123,6 +124,42 @@ func TestListReusesAFreshResult(t *testing.T) {
 	}
 	if calls != 1 {
 		t.Fatalf("scans = %d", calls)
+	}
+}
+
+func TestDealsServesSavedListingsWhenUpstreamIsChallenged(t *testing.T) {
+	var requests atomic.Int32
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		w.WriteHeader(490)
+	}))
+	defer upstream.Close()
+
+	reader := NewTorob(upstream.Client())
+	reader.API = upstream.URL
+	reader.Queries = []string{"ساعت", "کوله"}
+	router := chi.NewRouter()
+	RegisterRoutes(router, NewService(reader))
+
+	for range 2 {
+		res := httptest.NewRecorder()
+		router.ServeHTTP(res, httptest.NewRequest(http.MethodGet, "/deals", nil))
+		if res.Code != http.StatusOK {
+			t.Fatalf("status %d body %s", res.Code, res.Body.String())
+		}
+		var body listResponse
+		if err := json.Unmarshal(res.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		if body.Currency != "IRR" || len(body.Deals) < 1 {
+			t.Fatalf("body deals = %d currency %s", len(body.Deals), body.Currency)
+		}
+		if _, err := time.Parse(time.RFC3339, body.CheckedAt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := requests.Load(); got != 1 {
+		t.Fatalf("upstream requests = %d, want 1", got)
 	}
 }
 

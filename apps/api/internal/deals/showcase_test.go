@@ -86,3 +86,43 @@ func TestShowcaseCacheRotatesProductWindow(t *testing.T) {
 		t.Fatalf("unexpected rotation: first=%q second=%q", first[0].ID, second[0].ID)
 	}
 }
+
+func TestShowcaseServesSavedListingsWhenUpstreamIsChallenged(t *testing.T) {
+	var requests atomic.Int32
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		w.WriteHeader(490)
+	}))
+	defer upstream.Close()
+
+	reader := NewTorob(upstream.Client())
+	reader.API = upstream.URL
+	router := chi.NewRouter()
+	RegisterShowcase(router, reader)
+
+	for range 2 {
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/showcase", nil))
+		if response.Code != http.StatusOK {
+			t.Fatalf("status %d: %s", response.Code, response.Body.String())
+		}
+		var payload struct {
+			Source   string            `json:"source"`
+			Products []showcaseProduct `json:"products"`
+		}
+		if err := json.Unmarshal(response.Body.Bytes(), &payload); err != nil {
+			t.Fatal(err)
+		}
+		if payload.Source != "torob" || len(payload.Products) < 4 {
+			t.Fatalf("unexpected payload: %d products from %s", len(payload.Products), payload.Source)
+		}
+		for _, product := range payload.Products {
+			if product.PriceToman <= 0 || product.PageURL == "" || product.ImageURL == "" {
+				t.Fatalf("incomplete product: %+v", product)
+			}
+		}
+	}
+	if got := requests.Load(); got != 1 {
+		t.Fatalf("upstream requests = %d, want 1", got)
+	}
+}

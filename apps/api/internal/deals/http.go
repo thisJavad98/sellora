@@ -3,12 +3,15 @@ package deals
 import (
 	"log/slog"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 
 	"github.com/sellora/api/internal/platform/httpjson"
 )
+
+var warnDealsSaved sync.Once
 
 type listResponse struct {
 	CheckedAt string     `json:"checked_at"`
@@ -39,6 +42,13 @@ func RegisterRoutes(r chi.Router, svc *Service) {
 		}
 		result, err := svc.List(r.Context())
 		if err != nil {
+			if saved, ok := fallbackDeals(); ok {
+				warnDealsSaved.Do(func() {
+					slog.Warn("deals source failed", "error", err, "served", "saved")
+				})
+				httpjson.WriteJSON(w, http.StatusOK, saved)
+				return
+			}
 			slog.Warn("deals source failed", "error", err)
 			httpjson.WriteError(w, http.StatusServiceUnavailable, "source_unavailable", "discount check did not answer")
 			return
