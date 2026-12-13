@@ -35,16 +35,16 @@ func NewTorob(client *http.Client) *Torob {
 		// Dial and header deadlines stop a stalled product source from holding
 		// the request open until the browser gives up.
 		client = &http.Client{
-			Timeout: 8 * time.Second,
+			Timeout: 15 * time.Second,
 			Transport: &http.Transport{
 				Proxy: http.ProxyFromEnvironment,
 				DialContext: (&net.Dialer{
-					Timeout:   4 * time.Second,
+					Timeout:   5 * time.Second,
 					KeepAlive: 30 * time.Second,
 				}).DialContext,
-				ForceAttemptHTTP2:     true,
-				TLSHandshakeTimeout:   4 * time.Second,
-				ResponseHeaderTimeout: 6 * time.Second,
+				ForceAttemptHTTP2:     false,
+				TLSHandshakeTimeout:   5 * time.Second,
+				ResponseHeaderTimeout: 12 * time.Second,
 				ExpectContinueTimeout: 1 * time.Second,
 				IdleConnTimeout:       30 * time.Second,
 			},

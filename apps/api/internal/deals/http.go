@@ -1,6 +1,7 @@
 package deals
 
 import (
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -38,6 +39,7 @@ func RegisterRoutes(r chi.Router, svc *Service) {
 		}
 		result, err := svc.List(r.Context())
 		if err != nil {
+			slog.Warn("deals source failed", "error", err)
 			httpjson.WriteError(w, http.StatusServiceUnavailable, "source_unavailable", "discount check did not answer")
 			return
 		}

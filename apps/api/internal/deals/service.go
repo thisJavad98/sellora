@@ -48,7 +48,7 @@ func (s *Service) List(ctx context.Context) (Result, error) {
 
 	// The catalog read stays off the lock so one slow source cannot stop
 	// every other product request from getting a response.
-	ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 18*time.Second)
 	defer cancel()
 	listings, err := s.src.Scan(ctx)
 	if err != nil {

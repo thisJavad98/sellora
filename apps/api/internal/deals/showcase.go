@@ -3,6 +3,7 @@ package deals
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
 	"sync"
@@ -93,6 +94,7 @@ func RegisterShowcase(r chi.Router, source *Torob) {
 	r.Get("/showcase", func(w http.ResponseWriter, r *http.Request) {
 		at, products, err := cache.list(r.Context())
 		if err != nil {
+			slog.Warn("showcase source failed", "error", err)
 			httpjson.WriteError(w, http.StatusServiceUnavailable, "source_unavailable", "catalog source did not answer")
 			return
 		}
