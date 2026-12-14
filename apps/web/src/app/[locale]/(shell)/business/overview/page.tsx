@@ -1,4 +1,3 @@
-import { ShellFrame } from "@/components/shell-frame";
 import { StateFrame } from "@/components/state-frame";
 import { ZeroQueue } from "@/components/zero-queue";
 import { getCopy } from "@/content/copy";
@@ -8,7 +7,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ local
   const copy = getCopy(locale);
   const s = copy.shell;
   return (
-    <ShellFrame copy={copy} current="overview" title={s.overview}>
+    <>
       <StateFrame message={s.overviewEmpty} />
       <ZeroQueue items={[
         { label: s.catalog, value: "0" },
@@ -16,6 +15,6 @@ export default async function OverviewPage({ params }: { params: Promise<{ local
         { label: s.conversations, value: "0" },
         { label: s.leads, value: "0" },
       ]} />
-    </ShellFrame>
+    </>
   );
 }

@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { PwaInstall } from "@/components/pwa-install";
-import { FloatingSupport } from "@/components/floating-support";
 import { ViewportHeight } from "@/components/viewport-height";
 import { getCopy } from "@/content/copy";
 import { isLocale } from "@/i18n/routing";
+import "@/styles/tailwind.css";
 import "@/styles/rtl.css";
 import "@/styles/motion-app.css";
 import "@/styles/support.css";
@@ -117,7 +117,6 @@ export default async function LocaleLayout({
       <body>
         <ViewportHeight />
         {children}
-        <FloatingSupport copy={copy} />
         <PwaInstall copy={copy} />
       </body>
     </html>

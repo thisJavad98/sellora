@@ -117,10 +117,10 @@ paths:
       operationId: listShowcaseProducts
       tags: [deals]
       summary: Public storefront products
-      description: Returns up to eight products from Torob with current listed prices in toman. Results refresh every ten minutes. A recent successful result may be served for up to thirty minutes if the source fails.
+      description: Returns up to eight products from Torob, prioritizing different categories. Prices are listed in toman. The live catalog pool refreshes every ten minutes. If the source fails, the response may contain recently cached or saved listings with their original check time.
       responses:
         "200":
-          description: The web storefront was checked. The products array can be empty.
+          description: Storefront products from the catalog pool. The products array can be empty.
           content:
             application/json:
               schema:
@@ -143,6 +143,7 @@ paths:
                         id: { type: string }
                         name: { type: string }
                         alternate_name: { type: string }
+                        category: { type: string }
                         image_url: { type: string, format: uri }
                         page_url: { type: string, format: uri }
                         price_toman: { type: integer, minimum: 1 }

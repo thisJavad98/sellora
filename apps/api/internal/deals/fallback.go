@@ -71,8 +71,42 @@ func loadShowcaseFallback() {
 	if len(products) == 0 {
 		return
 	}
-	showcaseFallback = savedShowcase{CheckedAt: saved.CheckedAt.UTC(), Products: products}
+	checkedAt := saved.CheckedAt.UTC()
+	if offers, ok := fallbackDeals(); ok {
+		for _, offer := range offers.Deals {
+			priceToman := (offer.OfferMinor + 5) / 10
+			if seen[offer.ID] || priceToman < 1 {
+				continue
+			}
+			products = append(products, showcaseProduct{
+				ID: offer.ID, Name: offer.Name, ImageURL: offer.ImageURL,
+				PageURL: offer.PageURL, PriceToman: priceToman, Category: savedOfferCategory(offer.Name),
+			})
+		}
+		if capturedAt, err := time.Parse(time.RFC3339, offers.CheckedAt); err == nil && capturedAt.Before(checkedAt) {
+			checkedAt = capturedAt
+		}
+	}
+	showcaseFallback = savedShowcase{CheckedAt: checkedAt, Products: products}
 	showcaseFallbackOK = true
+}
+
+func savedOfferCategory(name string) string {
+	first, _, _ := strings.Cut(name, " ")
+	switch first {
+	case "ساعت":
+		return "wearables"
+	case "اسپیکر", "هدفون", "هندزفری":
+		return "audio"
+	case "ماوس", "کیبورد":
+		return "computer-accessories"
+	case "پاور", "پاوربانک":
+		return "charging"
+	case "کوله", "کیف":
+		return "bags"
+	default:
+		return "gadgets"
+	}
 }
 
 func fallbackDeals() (listResponse, bool) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { HomeCopy } from "@/content/home-copy";
 
@@ -18,6 +18,7 @@ type Deal = {
 
 type DealsCopy = HomeCopy["deals"];
 type DealsState = { status: "loading" | "unavailable" } | { status: "ready"; deals: Deal[] };
+type Drag = { pointerId: number; startX: number; startScroll: number; moved: boolean };
 
 function webUrl(value: string) {
   try {
@@ -47,10 +48,13 @@ function DealPhoto({ src }: { src: string }) {
 
 function DealsCarousel({ deals, locale, copy }: { deals: Deal[]; locale: Locale; copy: DealsCopy }) {
   const track = useRef<HTMLUListElement>(null);
+  const drag = useRef<Drag | null>(null);
+  const suppressClick = useRef(false);
   const trackId = useId();
   const [edges, setEdges] = useState({ previous: false, next: false });
   const [autoPlay, setAutoPlay] = useState(false);
   const [interacting, setInteracting] = useState(false);
+  const scrollable = edges.previous || edges.next;
   const language = locale === "fa" ? "fa-IR" : "en-US";
   const number = new Intl.NumberFormat(language);
   const percent = new Intl.NumberFormat(language, { style: "percent" });
@@ -87,7 +91,7 @@ function DealsCarousel({ deals, locale, copy }: { deals: Deal[]; locale: Locale;
   useEffect(() => {
     if (!autoPlay || interacting || deals.length < 2) return;
     const timer = window.setInterval(() => {
-      if (document.visibilityState !== "visible") return;
+      if (document.hidden || drag.current) return;
       const list = track.current;
       if (!list) return;
       if (list.scrollWidth - list.clientWidth - Math.abs(list.scrollLeft) < 3) {
@@ -112,11 +116,57 @@ function DealsCarousel({ deals, locale, copy }: { deals: Deal[]; locale: Locale;
     list.scrollBy({ left: direction === "next" ? step : -step });
   }
 
+  function startDrag(event: PointerEvent<HTMLUListElement>) {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick.current = false;
+    if (event.pointerType === "touch") {
+      setInteracting(true);
+      return;
+    }
+
+    const list = event.currentTarget;
+    if (!scrollable) return;
+    drag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startScroll: list.scrollLeft,
+      moved: false,
+    };
+  }
+
+  function moveDrag(event: PointerEvent<HTMLUListElement>) {
+    const gesture = drag.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+
+    const list = event.currentTarget;
+    const movement = event.clientX - gesture.startX;
+    if (!gesture.moved) {
+      if (Math.abs(movement) < 6) return;
+      gesture.moved = true;
+      suppressClick.current = true;
+      list.setPointerCapture(event.pointerId);
+      list.dataset.dragging = "true";
+    }
+    list.scrollTo({ left: gesture.startScroll - movement, behavior: "instant" });
+  }
+
+  function finishDrag(event: PointerEvent<HTMLUListElement>) {
+    const gesture = drag.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    drag.current = null;
+    if (!gesture.moved) return;
+
+    const list = event.currentTarget;
+    const position = list.scrollLeft;
+    delete list.dataset.dragging;
+    list.scrollTo({ left: position, behavior: "instant" });
+  }
+
   return (
     <>
       <div className="home-deals__toolbar" onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)} onFocusCapture={() => setInteracting(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInteracting(false); }} onPointerDown={(event) => { if (event.pointerType === "touch") setInteracting(true); }}>
         <p>{number.format(deals.length)} {deals.length === 1 ? copy.result : copy.results}</p>
-        {(edges.previous || edges.next) && (
+        {scrollable && (
           <div className="home-deals__arrows" role="group" aria-label={copy.navigation}>
             <button type="button" className="home-deals__autoplay" aria-label={autoPlay ? copy.pause : copy.resume} aria-pressed={!autoPlay} onClick={() => setAutoPlay((playing) => !playing)}>
               {autoPlay ? <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12M14 4v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg> : <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z" fill="currentColor" /></svg>}
@@ -134,7 +184,37 @@ function DealsCarousel({ deals, locale, copy }: { deals: Deal[]; locale: Locale;
           </div>
         )}
       </div>
-      <ul className="home-deals__track" id={trackId} ref={track} role="list" aria-label={copy.list} aria-live={autoPlay && !interacting ? "off" : "polite"} tabIndex={0} onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)} onFocusCapture={() => setInteracting(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInteracting(false); }} onPointerDown={(event) => { if (event.pointerType === "touch") setInteracting(true); }}>
+      <ul
+        className="home-deals__track tw:overflow-x-auto tw:overscroll-x-contain tw:scrollbar-none tw:[&::-webkit-scrollbar]:hidden tw:snap-x tw:snap-mandatory tw:motion-safe:scroll-smooth tw:data-[scrollable=true]:cursor-grab tw:data-[scrollable=true]:select-none tw:data-[scrollable=true]:data-[dragging=true]:cursor-grabbing tw:data-[dragging=true]:snap-none tw:data-[dragging=true]:scroll-auto"
+        id={trackId}
+        ref={track}
+        role="list"
+        aria-label={copy.list}
+        aria-live={autoPlay && !interacting ? "off" : "polite"}
+        tabIndex={0}
+        data-scrollable={scrollable}
+        onMouseEnter={() => setInteracting(true)}
+        onMouseLeave={() => setInteracting(false)}
+        onFocusCapture={() => setInteracting(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInteracting(false);
+        }}
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onLostPointerCapture={finishDrag}
+        onPointerLeave={(event) => {
+          if (!drag.current?.moved) finishDrag(event);
+        }}
+        onDragStart={(event) => event.preventDefault()}
+        onClickCapture={(event) => {
+          if (event.detail === 0 || !suppressClick.current) return;
+          suppressClick.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
+      >
         {deals.map((deal) => (
           <li className="home-deal" key={deal.id}>
             <DealPhoto key={deal.image_url} src={webUrl(deal.image_url) ?? ""} />

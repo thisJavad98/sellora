@@ -26,32 +26,6 @@ body:has(.shell) {
   font-family: var(--font-text);
 }
 
-.shell[data-theme="light"] {
-  --p-bg: #f7f1e8;
-  --p-surface: #ede4d6;
-  --p-ink: #251d17;
-  --p-muted: #5c4c3f;
-  --p-accent: #e4570c;
-  --p-accent-ink: #ffffff;
-  --p-action: #c43b09;
-  --p-action-ink: #ffffff;
-  background: var(--p-bg);
-  color: var(--p-ink);
-}
-
-.shell[data-theme="dark"] {
-  --p-bg: var(--p-inv-bg);
-  --p-surface: var(--p-inv-surface);
-  --p-ink: var(--p-inv-ink);
-  --p-muted: var(--p-inv-muted);
-  --p-accent: var(--p-inv-accent);
-  --p-accent-ink: var(--p-inv-accent-ink);
-  --p-action: var(--p-inv-action);
-  --p-action-ink: var(--p-inv-action-ink);
-  background: var(--p-bg);
-  color: var(--p-ink);
-}
-
 body:has(.shell[data-theme="light"]) {
   background: #f7f1e8;
   color: #251d17;
@@ -589,10 +563,6 @@ body:has(.shell[data-theme="dark"]) {
     min-block-size: 44px;
   }
 
-  .chat-live-pill {
-    display: none;
-  }
-
   .transcript {
     padding: 12px;
     border-radius: 16px;
@@ -613,7 +583,6 @@ body:has(.shell[data-theme="dark"]) {
 }
 
 .chat-live-pill {
-  display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
@@ -1313,7 +1282,6 @@ body:has(.shell[data-theme="dark"]) {
 }
 
 .settings-card {
-  max-inline-size: 560px;
   padding: clamp(18px, 3vw, 28px);
   border-radius: 18px;
   border: 1px solid color-mix(in oklab, var(--p-ink) 11%, transparent);
@@ -1491,7 +1459,6 @@ body:has(.shell[data-theme="dark"]) {
 
   .transcript {
     padding: 12px;
-    min-block-size: 220px;
   }
 
   .shell .auth-actions .btn {

@@ -16,7 +16,7 @@ func TestCaptureSnapshot(t *testing.T) {
 	source := NewTorob(nil)
 	source.Client.Timeout = 20 * time.Second
 
-	products := make([]showcaseProduct, 0, 16)
+	products := make([]showcaseProduct, 0, len(showcaseQueries)*showcasePerQuery)
 	seen := make(map[string]bool)
 	for i, query := range showcaseQueries {
 		if i > 0 {
@@ -30,13 +30,13 @@ func TestCaptureSnapshot(t *testing.T) {
 		}
 		kept := 0
 		for _, item := range items {
-			product, ok := source.showcaseProductFrom(item, query.winter, seen)
+			product, ok := source.showcaseProductFrom(item, query, seen)
 			if !ok {
 				continue
 			}
 			products = append(products, product)
 			kept++
-			if kept == 4 {
+			if kept == showcasePerQuery {
 				break
 			}
 		}

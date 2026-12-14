@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 
 function applyAppHeight() {
-  const height = window.visualViewport?.height ?? window.innerHeight;
+  const viewport = window.visualViewport;
+  const height = viewport?.height ?? window.innerHeight;
   document.documentElement.style.setProperty("--app-height", `${Math.round(height)}px`);
+  document.documentElement.style.setProperty("--app-viewport-top", `${viewport?.offsetTop ?? 0}px`);
 }
 
 /** Keeps --app-height in sync with the visible viewport (mobile browser chrome + PWA). */

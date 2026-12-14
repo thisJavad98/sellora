@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { HomeCopy } from "@/content/home-copy";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
@@ -50,6 +50,9 @@ export function SpatialCloset({
   const [feed, setFeed] = useState<Feed>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [activeId, setActiveId] = useState("");
+  const [autoRotate, setAutoRotate] = useState(false);
+  const sourceLink = useRef<HTMLAnchorElement>(null);
+  const progressRing = useRef<SVGCircleElement>(null);
   const panelId = useId();
 
   useEffect(() => {
@@ -79,14 +82,52 @@ export function SpatialCloset({
     };
   }, [attempt]);
 
-  const products = feed.status === "ready" ? feed.products : [];
-  const tiles = view === "picks" ? products.filter((product) => product.winter) : products;
-  const active = tiles.find((product) => product.id === activeId) ?? tiles[0];
+  const tiles = useMemo(() => {
+    if (feed.status !== "ready") return [];
+    return view === "picks" ? feed.products.filter((product) => product.winter) : feed.products;
+  }, [feed, view]);
+  const activeIndex = Math.max(0, tiles.findIndex((product) => product.id === activeId));
+  const active = tiles[activeIndex];
+  const canRotate = view !== "ask" && tiles.length > 1;
+  const hasWinterFilter = view === "picks" && feed.status === "ready" && feed.products.length > 0;
   const label = active ? productLabel(active, locale) : null;
   const number = new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US");
   const status = feed.status === "ready"
-    ? (active ? "" : view === "picks" && products.length > 0 ? copy.emptyPicks : copy.empty)
+    ? (active ? "" : hasWinterFilter ? copy.emptyPicks : copy.empty)
     : copy[feed.status];
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setAutoRotate(!preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const ring = progressRing.current;
+    if (!autoRotate || !canRotate || !ring) return;
+
+    const link = sourceLink.current;
+    const progress = ring.animate(
+      [{ strokeDashoffset: "100" }, { strokeDashoffset: "0" }],
+      { duration: 5000, fill: "forwards" },
+    );
+    const syncProgress = () => {
+      if (document.hidden || link?.matches(":hover, :focus")) progress.pause();
+      else progress.play();
+    };
+    progress.onfinish = () => setActiveId(tiles[(activeIndex + 1) % tiles.length].id);
+    const linkEvents = ["pointerenter", "pointerleave", "focus", "blur"];
+    for (const event of linkEvents) link?.addEventListener(event, syncProgress);
+    document.addEventListener("visibilitychange", syncProgress);
+    syncProgress();
+    return () => {
+      for (const event of linkEvents) link?.removeEventListener(event, syncProgress);
+      document.removeEventListener("visibilitychange", syncProgress);
+      progress.cancel();
+    };
+  }, [activeIndex, autoRotate, canRotate, tiles]);
 
   function retry() {
     setFeed({ status: "loading" });
@@ -113,7 +154,35 @@ export function SpatialCloset({
   return (
     <div className="sc" data-enter-media>
       <div className="sc__bar">
-        <h2 className="sc__label">{copy.label}</h2>
+        <div className="tw:flex tw:items-center tw:gap-2">
+          <h2 className="sc__label">{copy.label}</h2>
+          {canRotate && (
+            <button
+              type="button"
+              className="tw:grid tw:size-11 tw:cursor-pointer tw:place-items-center tw:rounded-full tw:border-0 tw:bg-transparent tw:p-0 tw:text-(--muted) tw:hover:text-(--accent)"
+              aria-label={autoRotate ? copy.pause : copy.resume}
+              aria-controls={panelId}
+              onClick={() => setAutoRotate((playing) => !playing)}
+            >
+              <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+                <circle cx="17" cy="17" r="14" strokeWidth="2" className="tw:stroke-(--line-strong)" />
+                <circle
+                  ref={progressRing}
+                  cx="17" cy="17" r="14"
+                  pathLength="100"
+                  strokeWidth="2"
+                  strokeDasharray="100"
+                  strokeDashoffset="100"
+                  transform="rotate(-90 17 17)"
+                  className="tw:stroke-(--accent)"
+                />
+                {autoRotate
+                  ? <path d="M14 12v10m6-10v10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  : <path d="m14 11 9 6-9 6z" fill="currentColor" />}
+              </svg>
+            </button>
+          )}
+        </div>
         <div className="sc__tabs" role="group" aria-label={copy.tabsLabel} onKeyDown={moveBetweenViews}>
           {copy.tabs.map(({ id, label }) => (
             <button
@@ -149,11 +218,11 @@ export function SpatialCloset({
               <ProductPhoto key={active.image_url} src={active.image_url} alt={label.text} missing={copy.noPhoto} eager />
             </div>
             <div className="sc__detail">
-              <div className="sc__product" aria-live="polite">
+              <div className="sc__product" aria-live={canRotate && autoRotate ? "off" : "polite"}>
                 <strong title={label.text}><bdi lang={label.lang}>{label.text}</bdi></strong>
                 <span>{copy.source} · {copy.from} <bdi>{number.format(active.price_toman)} {copy.toman}</bdi></span>
               </div>
-              <a className="link sc__source" href={active.page_url} target="_blank" rel="noreferrer">
+              <a ref={sourceLink} className="link sc__source" href={active.page_url} target="_blank" rel="noreferrer">
                 {copy.open}
               </a>
             </div>
@@ -162,7 +231,7 @@ export function SpatialCloset({
           <div className="sc__feature sc__feature--status">
             <p role="status">{status}</p>
             {feed.status !== "loading" && (
-              view === "picks" && products.length > 0 ? (
+              hasWinterFilter ? (
                 <button className="sc__tab" type="button" onClick={() => setView("catalog")}>{copy.tabs[0].label}</button>
               ) : (
                 <button className="sc__tab" type="button" onClick={retry}>{copy.retry}</button>

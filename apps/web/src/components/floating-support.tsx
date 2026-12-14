@@ -8,77 +8,93 @@ import "@/styles/account.css";
 
 export function FloatingSupport({ copy }: { copy: SiteCopy }) {
   const pathname = usePathname();
+  if (pathname?.endsWith("/chat") || pathname?.endsWith("/login") || pathname?.endsWith("/register")) {
+    return null;
+  }
+  return <SupportDock key={pathname} copy={copy} />;
+}
+
+function SupportDock({ copy }: { copy: SiteCopy }) {
   const [open, setOpen] = useState(false);
-  const [session, setSession] = useState(0);
   const trigger = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLElement>(null);
-  const opened = useRef(false);
+  const panel = useRef<HTMLDialogElement>(null);
   const isFa = copy.locale === "fa";
-  const skip = pathname?.endsWith("/chat") || pathname?.endsWith("/login") || pathname?.endsWith("/register");
+  const closeLabel = isFa ? "بستن گفت‌وگو" : "Close chat";
 
   useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const first = panel.current?.querySelector<HTMLElement>(".account-form input, .composer input, .support-state button, .support-panel__close");
-    first?.focus();
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      document.removeEventListener("keydown", onKey);
+    const dialog = panel.current;
+    if (!open || !dialog) return;
+
+    const mobile = window.matchMedia("(max-width: 640px), (max-width: 960px) and (pointer: coarse)");
+    const syncPresentation = () => {
+      if (dialog.open && dialog.matches(":modal") === mobile.matches) return;
+      const focused = document.activeElement;
+      dialog.close();
+      if (mobile.matches) dialog.showModal();
+      else dialog.show();
+      if (focused instanceof HTMLElement && dialog.contains(focused)) {
+        focused.focus({ preventScroll: true });
+      }
     };
-  }, [open, session]);
-
-  function openChat() {
-    setSession((value) => value + 1);
-    setOpen(true);
-  }
-
-  function closeChat() {
-    setOpen(false);
-  }
-
-  useEffect(() => {
-    if (open) {
-      opened.current = true;
-      return;
-    }
-    if (opened.current) trigger.current?.focus({ preventScroll: true });
+    syncPresentation();
+    mobile.addEventListener("change", syncPresentation);
+    return () => mobile.removeEventListener("change", syncPresentation);
   }, [open]);
 
-  if (skip) return null;
+  function closeChat() {
+    panel.current?.close();
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
   return (
-    <>
+    <div
+      className="support-dock"
+      dir={copy.dir}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open && !panel.current?.matches(":modal")) {
+          event.preventDefault();
+          closeChat();
+        }
+      }}
+    >
+      <button
+        ref={trigger}
+        className="support-launcher"
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? "support-panel" : undefined}
+        aria-label={open ? closeLabel : undefined}
+        onClick={() => open ? closeChat() : setOpen(true)}
+      >
+        <span className="support-launcher__icon" aria-hidden="true">
+          {open ? "×" : (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 5.5h16v11H9l-5 3v-14Z" strokeLinejoin="round"/><path d="M8 10h8M8 13.5h5" strokeLinecap="round"/></svg>
+          )}
+        </span>
+        <span>{open ? (isFa ? "بستن" : "Close") : (isFa ? "گفت‌وگو" : "Chat")}</span>
+        {!open ? <i aria-hidden="true" /> : null}
+      </button>
       {open ? (
-        <section
+        <dialog
           id="support-panel"
-          className="support-modal support-panel"
+          className="support-panel"
           ref={panel}
-          role="dialog"
-          aria-modal="true"
           aria-labelledby="support-title"
-          dir={copy.dir}
+          onCancel={(event) => {
+            event.preventDefault();
+            closeChat();
+          }}
         >
           <header className="support-panel__head">
             <span className="support-panel__avatar"><span className="mark" data-mark="arc" aria-hidden="true" /></span>
             <span className="support-panel__heading"><strong id="support-title">{isFa ? "دستیار خرید سلورا" : "Sellora shopping assistant"}</strong><span>{isFa ? "پاسخ‌گوی هوشمند" : "AI shopping chat"}</span></span>
-            <button type="button" className="support-panel__close" aria-label={isFa ? "بستن گفت‌وگو" : "Close chat"} onClick={closeChat}>×</button>
+            <button type="button" className="support-panel__close" aria-label={closeLabel} onClick={closeChat}>×</button>
           </header>
-          <ChatPanel key={session} copy={copy} compact fresh />
-        </section>
+          <ChatPanel copy={copy} compact fresh />
+        </dialog>
       ) : null}
-      <div className="support-dock" dir={copy.dir} hidden={open}>
-        <button ref={trigger} className="support-launcher" type="button" aria-expanded={open} aria-controls="support-panel" onClick={openChat}>
-          <span className="support-launcher__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 5.5h16v11H9l-5 3v-14Z" strokeLinejoin="round"/><path d="M8 10h8M8 13.5h5" strokeLinecap="round"/></svg>
-          </span>
-          <span>{isFa ? "گفت‌وگو" : "Chat"}</span>
-          <i aria-hidden="true" />
-        </button>
-      </div>
-    </>
+    </div>
   );
 }

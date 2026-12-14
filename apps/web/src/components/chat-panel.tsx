@@ -5,6 +5,7 @@ import { AccountForm } from "@/components/account-form";
 import { StateFrame } from "@/components/state-frame";
 import { pathFor, type SiteCopy } from "@/content/copy";
 import { api, readError } from "@/lib/api";
+import "@/styles/shell.css";
 
 type Turn = { id: string; role: string; body: string };
 type ConversationSummary = { id: string; title: string; status?: string };
@@ -317,6 +318,9 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
+  const authRef = useRef<HTMLDivElement>(null);
+  const composerInput = useRef<HTMLInputElement>(null);
+  const focusAfterAuthChange = useRef(false);
   const transcriptRef = useRef<HTMLDivElement>(null);
   const historyToggle = useRef<HTMLButtonElement>(null);
   const historyClose = useRef<HTMLButtonElement>(null);
@@ -325,9 +329,11 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
   const label = isFa ? "آنچه می‌خواهید" : "What you want";
   const send = isFa ? "جستجو" : "Search";
   const untitled = isFa ? "گفتگوی جدید" : "New chat";
-  const placeholder = isFa
-    ? "اسم کالا یا بودجه رو بنویس (مثلاً هندزفری تا ۲ میلیون)..."
-    : "Type a product or budget (e.g. earbuds under $100)...";
+  const placeholder = compact
+    ? (isFa ? "مثلاً هدفون تا ۲ میلیون تومان" : "e.g. earbuds under $100")
+    : isFa
+      ? "اسم کالا یا بودجه رو بنویس (مثلاً هندزفری تا ۲ میلیون)..."
+      : "Type a product or budget (e.g. earbuds under $100)...";
   const suggestions = isFa
     ? [
         "بهترین هندزفری بلوتوث تا ۲ میلیون تومان با مقایسه قیمت",
@@ -408,10 +414,13 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
   }, [fallback, fresh, loadAttempt]);
 
   useEffect(() => {
-    if (!fresh || signedIn === null) return;
-    const selector = signedIn ? "#ask" : "#email";
-    document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
-  }, [authMode, fresh, signedIn]);
+    if (!focusAfterAuthChange.current) return;
+    focusAfterAuthChange.current = false;
+    const field = signedIn
+      ? composerInput.current
+      : authRef.current?.querySelector<HTMLInputElement>("input");
+    field?.focus();
+  }, [authMode, signedIn]);
 
   useEffect(() => {
     if (!historyOpen) return;
@@ -589,9 +598,8 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
 
   if (signedIn === false) {
     if (compact) return (
-      <div className="support-auth">
+      <div className="support-auth" ref={authRef}>
         <div className="support-auth__card">
-          <p className="support-auth__eyebrow">{isFa ? "گفت‌وگو با دستیار خرید" : "Shopping assistant"}</p>
           <h2>{authMode === "register" ? copy.auth.registerTitle : copy.auth.loginTitle}</h2>
           <p>{authMode === "register" ? copy.auth.registerLede : copy.auth.loginLede}</p>
           <AccountForm
@@ -599,13 +607,17 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
             copy={copy}
             mode={authMode}
             onSuccess={() => {
+              focusAfterAuthChange.current = authRef.current?.contains(document.activeElement) ?? false;
               setSignedIn(true);
               setConversations([]);
               setConversationID("");
               setTurns([]);
               setNotice("");
             }}
-            onSwitch={() => setAuthMode((mode) => (mode === "login" ? "register" : "login"))}
+            onSwitch={() => {
+              focusAfterAuthChange.current = true;
+              setAuthMode((mode) => (mode === "login" ? "register" : "login"));
+            }}
           />
         </div>
       </div>
@@ -719,7 +731,7 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
             </svg>
             <span>{isFa ? `گفتگوها (${conversations.length})` : `Chats (${conversations.length})`}</span>
           </button>
-          <span className="chat-live-pill">
+          <span className="chat-live-pill tw:inline-flex tw:max-[961px]:hidden">
             <span className="chat-live-dot" aria-hidden="true" />
             {isFa ? "جستجوی زنده وب و اینستاگرام" : "Live web & Instagram search"}
           </span>
@@ -797,6 +809,7 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
           <div className="field">
             <label className="sr-only" htmlFor="ask">{label}</label>
             <input
+              ref={composerInput}
               id="ask"
               name="ask"
               value={draft}

@@ -40,7 +40,7 @@ export type SiteCopy = {
     errorGeneric: string; retry: string;
     settingsName: string; settingsLang: string; settingsSave: string; settingsDisconnected: string;
     settingsLoading: string; settingsSaving: string; settingsSaved: string;
-    account: string; signOut: string; signingOut: string; chatSignIn: string;
+    account: string; signOut: string; signingOut: string; signOutError: string; chatSignIn: string;
     open: string; working: string; replied: string;
     catalog: string; knowledge: string; conversations: string; leads: string;
     overviewEmpty: string; adminEmpty: string;
@@ -267,6 +267,7 @@ const en: SiteCopy = {
     account: "Your account",
     signOut: "Sign out",
     signingOut: "Signing out…",
+    signOutError: "Couldn’t sign out. Try again.",
     chatSignIn: "Sign in to start a shopping conversation or reopen your chats.",
     open: "Open",
     working: "Working",
@@ -474,6 +475,7 @@ const fa: SiteCopy = {
     account: "حساب شما",
     signOut: "خروج از حساب",
     signingOut: "در حال خروج…",
+    signOutError: "خروج از حساب انجام نشد. دوباره امتحان کنید.",
     chatSignIn: "برای شروع گفت‌وگوی خرید یا دیدن گفت‌وگوهای قبلی وارد شوید.",
     open: "باز",
     working: "در جریان",

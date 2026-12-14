@@ -16,7 +16,7 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
   const [nameError, setNameError] = useState(false);
   const [name, setName] = useState("");
   const [language, setLanguage] = useState(copy.locale);
-  const [pending, setPending] = useState<"save" | "logout">();
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -53,7 +53,7 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
       input.focus();
       return;
     }
-    setPending("save");
+    setPending(true);
     setNotice(undefined);
     try {
       const response = await api("/api/v1/auth/me", {
@@ -76,24 +76,7 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
     } catch {
       setNotice("error");
     }
-    setPending(undefined);
-  }
-
-  async function logout() {
-    if (pending) return;
-    setPending("logout");
-    setNotice(undefined);
-    try {
-      const response = await api("/api/v1/auth/logout", { method: "POST" });
-      if (response.ok || response.status === 401) {
-        window.location.assign(pathFor(copy.locale, "login"));
-        return;
-      }
-    } catch {
-      // The session is unchanged if the server could not be reached.
-    }
-    setNotice("error");
-    setPending(undefined);
+    setPending(false);
   }
 
   if (status === "loading") return <StateFrame message={s.settingsLoading} status="loading" />;
@@ -117,7 +100,7 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
 
   const dirty = name.trim() !== profile.name || language !== profile.locale;
   return (
-    <div className="settings-card">
+    <div className="settings-card tw:w-full tw:max-w-[620px]">
       <div className="settings-card__identity">
         <div className="settings-card__avatar" aria-hidden="true">{Array.from(profile.name)[0]?.toLocaleUpperCase(copy.locale)}</div>
         <div>
@@ -125,11 +108,11 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
           <bdi>{profile.email}</bdi>
         </div>
       </div>
-      <form className="settings-card__form" method="post" onSubmit={onSubmit} noValidate aria-busy={pending === "save"}>
+      <form className="settings-card__form" method="post" onSubmit={onSubmit} noValidate aria-busy={pending}>
         <div className="field">
           <label htmlFor="display-name">{s.settingsName}</label>
           <input id="display-name" name="name" type="text" autoComplete="name" required dir="auto" value={name}
-            readOnly={!!pending}
+            readOnly={pending}
             onChange={(event) => {
               setName(event.target.value);
               setNameError(false);
@@ -141,7 +124,7 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
         </div>
         <div className="field">
           <label htmlFor="language">{s.settingsLang}</label>
-          <select id="language" name="language" value={language} disabled={!!pending} onChange={(event) => {
+          <select id="language" name="language" value={language} disabled={pending} onChange={(event) => {
             setLanguage(event.target.value as Profile["locale"]);
             setNotice(undefined);
           }}>
@@ -150,11 +133,8 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
           </select>
         </div>
         <div className="auth-actions">
-          <button className="btn btn--primary" type="submit" disabled={!!pending || !dirty}>
-            {pending === "save" ? s.settingsSaving : s.settingsSave}
-          </button>
-          <button className="btn btn--secondary" type="button" disabled={!!pending} onClick={logout}>
-            {pending === "logout" ? s.signingOut : s.signOut}
+          <button className="btn btn--primary" type="submit" disabled={pending || !dirty}>
+            {pending ? s.settingsSaving : s.settingsSave}
           </button>
         </div>
         {notice === "saved" && <p className="form-note" role="status">{s.settingsSaved}</p>}

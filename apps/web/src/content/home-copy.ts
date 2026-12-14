@@ -34,6 +34,8 @@ const homeCopy = {
       noPhoto: "Photo unavailable",
       tabsLabel: "Catalog views",
       wallLabel: "Choose a product to preview",
+      pause: "Pause featured products",
+      resume: "Resume featured products",
       example: "Sample conversation",
       seeHow: "See how shopping works",
       tabs: [
@@ -150,6 +152,8 @@ const homeCopy = {
       noPhoto: "تصویر در دسترس نیست",
       tabsLabel: "نمای ویترین",
       wallLabel: "یک کالا را برای پیش‌نمایش انتخاب کنید",
+      pause: "توقف نمایش خودکار کالاها",
+      resume: "ادامهٔ نمایش خودکار کالاها",
       example: "نمونهٔ گفت‌وگو",
       seeHow: "روش خرید را ببینید",
       tabs: [

@@ -559,12 +559,6 @@ main.home-main > .home-shops {
   padding: 0 0 10px;
   min-inline-size: 0;
   list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scroll-snap-type: inline mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: thin;
-  scrollbar-color: var(--muted) transparent;
 }
 
 .home-deals__track:focus-visible {
@@ -573,7 +567,6 @@ main.home-main > .home-shops {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-deals__track { scroll-behavior: auto; }
   .home-reviews__grid { animation: none; }
 }
 
@@ -1371,10 +1364,6 @@ html[dir="rtl"] :is(.home-main, .home-nav, .home-actionbar, .home-main + .footer
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-deals__track {
-    scroll-behavior: auto;
-  }
-
   .home-main *,
   .home-main *::after {
     animation-duration: .01ms !important;
