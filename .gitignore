@@ -38,5 +38,14 @@ coverage.out
 *.log
 tmp/
 
+# typescript incremental cache
+*.tsbuildinfo
+
+# local agent workspace
+.grok/
+
+# accidental npm metadata inside static assets
+**/.npm/
+
 # Neon local link context
 .neon
