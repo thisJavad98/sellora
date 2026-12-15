@@ -74,9 +74,17 @@ main.home-main > .home-hero {
 
 main.home-main > .home-hero > .wrap {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
   block-size: auto;
   justify-content: center;
   gap: clamp(22px, 4svh, 42px);
+}
+
+.home-hero__intro,
+main.home-main > .home-hero #catalog {
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 
 .home-hero__intro,
@@ -1258,6 +1266,11 @@ html[dir="rtl"] :is(.home-main, .home-nav, .home-actionbar, .home-main + .footer
     gap: 12px;
   }
 
+  .home-hero__actions .btn {
+    inline-size: 100%;
+    justify-content: center;
+  }
+
   .home-hero__actions p {
     max-inline-size: 52ch;
   }
@@ -1271,8 +1284,8 @@ html[dir="rtl"] :is(.home-main, .home-nav, .home-actionbar, .home-main + .footer
   }
 
   .sc__tab {
-    padding-inline: clamp(7px, 2.45vw, 14px);
-    font-size: clamp(11px, 3.35vw, 14px);
+    padding-inline: 12px;
+    font-size: 13px;
   }
 
   .sc__body {
@@ -1290,21 +1303,23 @@ html[dir="rtl"] :is(.home-main, .home-nav, .home-actionbar, .home-main + .footer
 
   .sc__wall,
   .sc__wall[data-view="picks"] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
     gap: 8px;
   }
 
   .sc__tile {
-    display: block;
+    display: grid;
     position: relative;
-    min-block-size: 50px;
-    aspect-ratio: 1.1;
+    min-block-size: 44px;
+    aspect-ratio: auto;
+    grid-template-rows: minmax(88px, 32vw) auto;
   }
 
   .sc__tile-media {
-    position: absolute;
-    inset: 0;
+    position: relative;
+    inset: auto;
+    min-block-size: 88px;
   }
 
   .sc__tile[aria-pressed="true"] {
@@ -1313,7 +1328,8 @@ html[dir="rtl"] :is(.home-main, .home-nav, .home-actionbar, .home-main + .footer
   }
 
   .sc__tile-label {
-    display: none;
+    display: grid;
+    min-block-size: 44px;
   }
 
   .home-deals__track {

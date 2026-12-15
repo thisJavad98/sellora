@@ -93,7 +93,6 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
     );
   }
 
-  const dirty = name.trim() !== profile.name;
   return (
     <div className="settings-card tw:w-full tw:max-w-[620px]">
       <div className="settings-card__identity">
@@ -118,7 +117,7 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
           {nameError && <p className="err" id="display-name-error" role="alert">{copy.auth.nameError}</p>}
         </div>
         <div className="auth-actions">
-          <button className="btn btn--primary" type="submit" disabled={pending || !dirty}>
+          <button className="btn btn--primary" type="submit" disabled={pending}>
             {pending ? s.settingsSaving : s.settingsSave}
           </button>
         </div>

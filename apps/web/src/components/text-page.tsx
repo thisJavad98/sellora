@@ -1,6 +1,6 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import type { SiteCopy } from "@/content/copy";
+import { pathFor, type SiteCopy } from "@/content/copy";
 import "@/styles/inner.css";
 
 export function TextPage({
@@ -15,6 +15,7 @@ export function TextPage({
   children?: React.ReactNode;
 }) {
   const data = copy.pages[page];
+  const start = page === "features" || page === "business" || page === "about";
   return (
     <>
       <SiteHeader copy={copy} home={false} />
@@ -32,6 +33,11 @@ export function TextPage({
             ))}
           </div>
           {children}
+          {start && (
+            <p className="page-action">
+              <a className="btn btn--primary" href={pathFor(copy.locale, "register")}>{copy.primary}</a>
+            </p>
+          )}
         </div>
       </main>
       <SiteFooter copy={copy} home={false} />

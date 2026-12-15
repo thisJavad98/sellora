@@ -172,7 +172,7 @@ function AssistantRichTurn({ body, isFa }: { body: string; isFa: boolean }) {
   const igPosts = data?.instagram_posts?.filter((p) => p && (p.title || p.account || p.details)) ?? [];
   const best = data?.best_pick && data.best_pick.title ? data.best_pick : null;
   const bestHref = safeUrl(best?.url);
-  const fallbackPrice = isFa ? "قیمت در فروشگاه" : "See store";
+  const fallbackPrice = isFa ? "قیمت معلوم نیست" : "See store";
 
   return (
     <div className="turn-assistant">
@@ -195,12 +195,12 @@ function AssistantRichTurn({ body, isFa }: { body: string; isFa: boolean }) {
               src={best.image_url}
               query={best.title || ""}
               alt={best.title || "Product"}
-              badge={isFa ? "پیشنهاد برتر" : "Top Pick"}
+              badge={isFa ? "کارت کالا" : "Top Pick"}
             />
             <div className="rec-winner__body">
               <div className="rec-winner__head">
                 <span className="rec-badge rec-badge--winner">
-                  {isFa ? "بهترین انتخاب سلورا" : "Sellora Best Pick"}
+                  {isFa ? "از این گفت‌وگو" : "Sellora Best Pick"}
                 </span>
                 {best.store ? <span className="rec-store">{best.store}</span> : null}
               </div>
@@ -209,7 +209,7 @@ function AssistantRichTurn({ body, isFa }: { body: string; isFa: boolean }) {
               {best.reason ? <p className="rec-reason">{stripInlineLinks(best.reason)}</p> : null}
               {bestHref ? (
                 <a className="rec-mini-link rec-mini-link--accent" href={bestHref} target="_blank" rel="noopener noreferrer">
-                  {isFa ? "مشاهده محصول" : "View product"}
+                  {isFa ? "لینک صفحهٔ منبع" : "View product"}
                   <span aria-hidden="true">↗</span>
                 </a>
               ) : null}
@@ -219,9 +219,9 @@ function AssistantRichTurn({ body, isFa }: { body: string; isFa: boolean }) {
       ) : null}
 
       {products.length > 0 ? (
-        <section className="rec-section" aria-label={isFa ? "پیشنهادهای کالا و مقایسه قیمت" : "Recommended products"}>
+        <section className="rec-section" aria-label={isFa ? "کارت‌های کالا" : "Recommended products"}>
           <div className="rec-section__head">
-            <span>{isFa ? "پیشنهادها و مقایسه قیمت و نظرات" : "Top recommendations & comparison"}</span>
+            <span>{isFa ? "کارت‌های کالا" : "Top recommendations & comparison"}</span>
             <span className="rec-count">{products.length}</span>
           </div>
           <div className="rec-grid">
@@ -237,12 +237,11 @@ function AssistantRichTurn({ body, isFa }: { body: string; isFa: boolean }) {
                     src={item.image_url}
                     query={item.title || ""}
                     alt={item.title || "Product"}
-                    badge={item.is_best ? (isFa ? "پیشنهاد برتر" : "Best") : item.store}
+                    badge={item.is_best ? (isFa ? "کارت کالا" : "Best") : item.store}
                   />
                   <div className="rec-card__body">
                     <div className="rec-card__top">
                       {item.store ? <span className="rec-store">{item.store}</span> : null}
-                      {item.rating ? <span className="rec-rating">★ {item.rating}</span> : null}
                     </div>
                     <h4 className="rec-card__title">{item.title}</h4>
                     <p className="rec-card__price">{item.price || fallbackPrice}</p>
@@ -250,7 +249,7 @@ function AssistantRichTurn({ body, isFa }: { body: string; isFa: boolean }) {
                     {href ? (
                       <div className="rec-card__foot">
                         <a className="rec-mini-link" href={href} target="_blank" rel="noopener noreferrer">
-                          {isFa ? "لینک فروشگاه" : "View"} <span aria-hidden="true">↗</span>
+                          {isFa ? "لینک صفحهٔ منبع" : "View"} <span aria-hidden="true">↗</span>
                         </a>
                       </div>
                     ) : null}
@@ -325,20 +324,20 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
   const historyToggle = useRef<HTMLButtonElement>(null);
   const historyClose = useRef<HTMLButtonElement>(null);
 
-  const fallback = isFa ? "سرور جواب نداد. لطفاً دوباره امتحان کنید." : "The server did not answer. Please try again.";
+  const fallback = isFa ? "سرور جواب نداد. یک بار دیگر امتحان کنید." : "The server did not answer. Please try again.";
   const label = isFa ? "آنچه می‌خواهید" : "What you want";
-  const send = isFa ? "جستجو" : "Search";
+  const send = isFa ? "بفرستید" : "Search";
   const untitled = isFa ? "گفتگوی جدید" : "New chat";
   const placeholder = compact
-    ? (isFa ? "مثلاً هدفون تا ۲ میلیون تومان" : "e.g. earbuds under $100")
+    ? (isFa ? "مثلاً شنل پشمی قرمز" : "e.g. earbuds under $100")
     : isFa
-      ? "اسم کالا یا بودجه رو بنویس (مثلاً هندزفری تا ۲ میلیون)..."
+      ? "بگویید چه می‌خواهید بخرید."
       : "Type a product or budget (e.g. earbuds under $100)...";
   const suggestions = isFa
     ? [
-        "بهترین هندزفری بلوتوث تا ۲ میلیون تومان با مقایسه قیمت",
-        "کفش رانینگ راحت برای پیاده‌روی روزانه",
-        "قهوه‌ساز اسپرسو خانگی با نظرات خوب خریداران",
+        "شنل پشمی برای زمستان",
+        "کفش پیاده‌روی",
+        "قهوه‌ساز خانگی",
       ]
     : [
         "Best wireless earbuds under $100 with price comparison",
@@ -346,7 +345,7 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
         "Compact espresso machine for home use",
       ];
   const supportSuggestions = isFa
-    ? ["هدفون تا ۲ میلیون", "کیف روزمره", "کفش پیاده‌روی"]
+    ? ["هدفون", "کیف روزمره", "کفش پیاده‌روی"]
     : ["Headphones under $100", "Everyday bag", "Walking shoes"];
 
   useEffect(() => {
@@ -519,7 +518,11 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
 
   async function sendMessage(rawBody: string) {
     const body = rawBody.trim();
-    if (body.length < 1 || pending) return;
+    if (pending) return;
+    if (body.length < 1) {
+      setNotice(isFa ? "کالا را بنویسید." : "Write what you want.");
+      return;
+    }
     setPending(true);
     setNotice("");
     try {
@@ -733,7 +736,7 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
           </button>
           <span className="chat-live-pill tw:inline-flex tw:max-[961px]:hidden">
             <span className="chat-live-dot" aria-hidden="true" />
-            {isFa ? "جستجوی زنده وب و اینستاگرام" : "Live web & Instagram search"}
+            {isFa ? "گفت‌وگوی خرید" : "Live web & Instagram search"}
           </span>
           <button
             className="chat-new-btn chat-new-btn--mobile"
@@ -753,10 +756,10 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
               <p className="shell__note">
                 {compact
                   ? isFa
-                    ? "کالا و بودجه‌تان را بنویسید تا گزینه‌ها و قیمت فروشگاه‌ها را کنار هم ببینید."
+                    ? "یک کالا را بنویسید. گفت‌وگو همان‌جا شروع می‌شود."
                     : "Share a product and budget to compare options and shop prices."
                   : isFa
-                  ? "قیمت‌ها، نظرات خریداران و پست‌های اینستاگرام را هم‌زمان بررسی و حداقل ۳ پیشنهاد برتر را با عکس و لینک می‌آورم."
+                  ? "بگویید چه می‌خواهید بخرید. روی کارت، لینک صفحهٔ منبع می‌ماند و قیمت فقط وقتی می‌آید که منبع قیمت داشته باشد."
                   : "I search stores and Instagram, compare prices and buyer reviews, and return at least 3 top recommendations with photos and links."}
               </p>
               <div className="chat-chips">
@@ -796,7 +799,7 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
               </div>
               <span>
                 {isFa
-                  ? "در حال جستجو در سایت‌های خرید، اینستاگرام و مقایسه قیمت و نظرات..."
+                  ? "در حال آوردن کارت کالا…"
                   : "Searching shops, Instagram, and comparing prices & buyer reviews..."}
               </span>
             </div>
@@ -823,7 +826,7 @@ export function ChatPanel({ copy, compact = false, fresh = false }: { copy: Site
             className="composer__send"
             type="submit"
             aria-label={send}
-            disabled={pending || !draft.trim()}
+            disabled={pending}
           >
             {pending ? (
               <span className="composer__spin" aria-hidden="true" />

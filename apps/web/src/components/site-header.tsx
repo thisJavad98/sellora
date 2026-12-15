@@ -42,7 +42,7 @@ export function SiteHeader({ copy, home }: { copy: SiteCopy; home: boolean }) {
         </a>
         <nav className="nav__links" id="site-nav-links" aria-label={landing.navigation}>
           {home ? (
-            ["#catalog", "#conversation", "#deals", "#reviews", "#questions"].map((href, index) => (
+            ["#catalog", "#conversation", "#deals", "#questions"].map((href, index) => (
               <div className="nav__item" key={href}><a className="nav__link" href={href}>{landing.menu[index]}</a></div>
             ))
           ) : (

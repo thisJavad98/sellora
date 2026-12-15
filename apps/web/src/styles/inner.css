@@ -19,6 +19,12 @@
 [dir="rtl"] .page h1 {
   line-height: 1.2;
   letter-spacing: 0;
+  max-inline-size: 14em;
+}
+
+[dir="rtl"] .page .kicker {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .page .kicker {
@@ -54,13 +60,38 @@
   border-block-start: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
 }
 
+.page .blocks {
+  counter-reset: sellora-block;
+}
+
 .page .blocks h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
   font-family: var(--font-display);
   font-weight: 550;
   letter-spacing: var(--display-tracking);
   font-size: clamp(20px, 2vw, 26px);
   line-height: 1.25;
   margin: 0;
+}
+
+.page .blocks h2::before {
+  counter-increment: sellora-block;
+  content: counter(sellora-block, persian);
+  flex: none;
+  color: var(--p-action);
+  font-size: 0.78em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-action {
+  margin: clamp(28px, 4vw, 48px) 0 0;
+}
+
+.page-action .btn {
+  min-block-size: 48px;
 }
 
 .page .blocks p {
@@ -265,7 +296,8 @@
     align-items: stretch;
   }
 
-  .auth-actions .btn {
+  .auth-actions .btn,
+  .page-action .btn {
     inline-size: 100%;
     justify-content: center;
   }

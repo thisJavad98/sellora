@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import { ActionBar, SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { DealsSection } from "@/components/deals-section";
-import { UserReviews } from "@/components/user-reviews";
 import { SpatialCloset } from "@/components/spatial-closet";
 import { pathFor, type SiteCopy } from "@/content/copy";
 import { getHomeCopy, type HomeCopy } from "@/content/home-copy";
@@ -105,6 +104,7 @@ export function HomePage({ copy }: { copy: SiteCopy }) {
               <div className="home-hero__actions">
                 <p>{landing.intro}</p>
                 <a className="btn btn--primary" href={register}>{copy.primary}</a>
+                <a className="btn btn--secondary" href="#conversation">{landing.closet.seeHow}</a>
               </div>
             </div>
             <div id="catalog">
@@ -158,8 +158,6 @@ export function HomePage({ copy }: { copy: SiteCopy }) {
             <DealsSection locale={locale} copy={landing.deals} />
           </div>
         </section>
-
-        <UserReviews locale={locale} />
 
         <section className="section home-shops" aria-labelledby="questions-h">
           <div className="wrap home-shops__strip">

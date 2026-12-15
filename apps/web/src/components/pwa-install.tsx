@@ -43,15 +43,20 @@ export function PwaInstall({ copy }: { copy: SiteCopy }) {
       /* ignore */
     }
 
-    setIos(isIos());
+    const iosDevice = isIos();
+    setIos(iosDevice);
+    let canInstall = false;
 
     const onPrompt = (event: Event) => {
       event.preventDefault();
+      canInstall = true;
       setDeferred(event as BeforeInstallPromptEvent);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
 
-    const timer = window.setTimeout(() => setOpen(true), 1400);
+    const timer = window.setTimeout(() => {
+      if (iosDevice || canInstall) setOpen(true);
+    }, 12000);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("beforeinstallprompt", onPrompt);

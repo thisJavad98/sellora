@@ -206,6 +206,17 @@ body:has(.shell[data-theme="dark"]) {
   background: color-mix(in oklab, #ff7a70 8%, var(--p-bg));
 }
 
+.state-panel .btn {
+  min-block-size: 48px;
+}
+
+@media (max-width: 639px) {
+  .state-panel .btn {
+    inline-size: 100%;
+    justify-content: center;
+  }
+}
+
 .state-panel__icon {
   display: inline-grid;
   place-items: center;
@@ -403,7 +414,7 @@ body:has(.shell[data-theme="dark"]) {
 }
 
 .chat-history__select {
-  min-block-size: 40px;
+  min-block-size: 44px;
   min-inline-size: 0;
   padding: 6px 10px;
   border: 0;
@@ -424,8 +435,8 @@ body:has(.shell[data-theme="dark"]) {
 }
 
 .chat-history__del {
-  min-inline-size: 32px;
-  min-block-size: 36px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -602,7 +613,7 @@ body:has(.shell[data-theme="dark"]) {
 }
 
 .chat-new-btn {
-  min-block-size: 38px;
+  min-block-size: 44px;
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid color-mix(in oklab, var(--p-ink) 16%, transparent);
@@ -665,7 +676,7 @@ body:has(.shell[data-theme="dark"]) {
 }
 
 .chat-chip {
-  min-block-size: 40px;
+  min-block-size: 44px;
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid color-mix(in oklab, var(--p-ink) 15%, transparent);
