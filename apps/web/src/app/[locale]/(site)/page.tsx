@@ -14,12 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title,
     description,
-    alternates: { languages: { en: "/en", fa: "/fa" } },
+    alternates: { languages: { fa: "/fa" } },
     openGraph: {
       title,
       description,
       type: "website",
-      locale: copy.locale === "fa" ? "fa_IR" : "en_US",
+      locale: "fa_IR",
       images: [{ url: featured.image, alt: featured.alt }],
     },
   };

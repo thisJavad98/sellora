@@ -16,6 +16,7 @@ func TestMigrationFiles(t *testing.T) {
 		"00004_conversations.sql",
 		"00005_catalog.sql",
 		"00006_audit.sql",
+		"00007_locale_fa.sql",
 	}
 	for _, name := range want {
 		body, err := FS.ReadFile(name)

@@ -39,6 +39,9 @@ func NewLive(store Store, secure bool) *Live {
 // Public strips the password hash before a response.
 func Public(account Account) Account {
 	account.PasswordHash = ""
+	if account.Locale != "fa" {
+		account.Locale = "fa"
+	}
 	return account
 }
 
@@ -176,14 +179,14 @@ func (l *Live) lookup(ctx context.Context, rawToken string) (string, Account, ti
 func cleanProfile(name, locale string) (string, string, error) {
 	name = strings.TrimSpace(name)
 	locale = strings.TrimSpace(locale)
-	if locale == "" {
-		locale = "en"
+	if locale == "" || locale == "en" {
+		locale = "fa"
 	}
 	if length := utf8.RuneCountInString(name); length < 2 || length > 80 {
 		return "", "", apperror.New(http.StatusBadRequest, "invalid_name", "use a name of 2 to 80 characters")
 	}
-	if locale != "en" && locale != "fa" {
-		return "", "", apperror.New(http.StatusBadRequest, "invalid_locale", "choose English or Persian")
+	if locale != "fa" {
+		return "", "", apperror.New(http.StatusBadRequest, "invalid_locale", "use Persian")
 	}
 	return name, locale, nil
 }

@@ -70,7 +70,7 @@ func (p *PG) FindByEmail(ctx context.Context, email string) (Account, error) {
 	var account Account
 	err := p.pool.QueryRow(ctx, `
 		SELECT u.id::text, u.email, u.status, COALESCE(u.password_hash, ''),
-		       COALESCE(p.display_name, ''), COALESCE(p.locale, 'en')
+		       COALESCE(p.display_name, ''), COALESCE(NULLIF(p.locale, 'en'), 'fa')
 		FROM users u
 		LEFT JOIN user_profiles p ON p.user_id = u.id
 		WHERE u.email = $1 AND u.deleted_at IS NULL
@@ -101,7 +101,7 @@ func (p *PG) FindSession(ctx context.Context, tokenHash string) (string, Account
 	var expires time.Time
 	err := p.pool.QueryRow(ctx, `
 		SELECT s.id::text, s.expires_at, u.id::text, u.email, u.status,
-		       COALESCE(p.display_name, ''), COALESCE(p.locale, 'en')
+		       COALESCE(p.display_name, ''), COALESCE(NULLIF(p.locale, 'en'), 'fa')
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
 		LEFT JOIN user_profiles p ON p.user_id = u.id

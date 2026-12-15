@@ -1,129 +1,11 @@
 import type { Locale } from "@/i18n/routing";
 
 const homeCopy = {
-  en: {
-    title: ["Find what you want.", "Shop in a chat."],
-    description:
-      "Describe what you want to buy. Sellora helps you narrow the options and compare offers from shops.",
-    intro: "Tell Sellora what you need and how much you want to spend. Compare options in English or Persian.",
-    navigation: "Main navigation",
-    menu: ["Catalog", "How it works", "Discounts", "Reviews", "Questions"],
-    preview: "Shopping brief",
-    ask: "I’m looking for a warm scarlet wool cape for winter.",
-    answer: "Do you want a cape you can layer over a sweater?",
-    brief: "Your shopping brief",
-    criteria: ["Scarlet", "Wool", "Layered fit"],
-    priceUnknown: "Price unavailable",
-    storyProduct: {
-      name: "Scarlet wool cape",
-      alt: "A scarlet wool cape on a wooden stand",
-      source: "Hunt Museum",
-      image: "/assets/home/scarlet-wool-cape.webp",
-    },
-    closet: {
-      label: "Live storefront",
-      source: "Torob",
-      loading: "Loading products…",
-      unavailable: "The storefront is temporarily unavailable.",
-      empty: "No products are available right now.",
-      emptyPicks: "No winter picks are available right now.",
-      retry: "Reload products",
-      open: "View on Torob",
-      from: "From",
-      toman: "toman",
-      noPhoto: "Photo unavailable",
-      tabsLabel: "Catalog views",
-      wallLabel: "Choose a product to preview",
-      pause: "Pause featured products",
-      resume: "Resume featured products",
-      example: "Sample conversation",
-      seeHow: "See how shopping works",
-      tabs: [
-        { id: "catalog", label: "All items" },
-        { id: "picks", label: "Winter picks" },
-        { id: "ask", label: "Ask Sellora" },
-      ] as const,
-    },
-    story: {
-      title: "From question to product card",
-      steps: [
-        {
-          title: "Name the product",
-          line: "Start with a product, a material, or where you will wear it. A sentence is enough.",
-        },
-        {
-          title: "Narrow your search",
-          line: "Sellora asks about fit, budget, or another detail that narrows the shortlist.",
-        },
-        {
-          title: "Open a match",
-          line: "The product card keeps its catalog source and shows when a price is missing.",
-        },
-      ],
-    },
-    shops: {
-      title: "Sellora for shops",
-      body: "Explore the shop plan for letting customers search your catalog in their own words.",
-      link: "See the shop plan",
-    },
-    faq: {
-      title: "Questions",
-      link: "Send a message",
-      items: [
-        {
-          q: "What can I do in Sellora today?",
-          a: "Create an account and describe what you want to buy. Sellora helps you narrow the details in a conversation.",
-        },
-        {
-          q: "Can I use Sellora in Persian?",
-          a: "Yes. The conversation follows your language, and the site is available in English and Persian.",
-        },
-        {
-          q: "Can I browse live shop catalogs today?",
-          a: "The live storefront shows public products from Torob. Connecting a shop’s own catalog is still in development.",
-        },
-        {
-          q: "Where can I see the plans?",
-          a: "The pricing page lists the personal, shop, and company plans. Pilot pricing is confirmed with participants.",
-          link: "See the plans",
-        },
-      ],
-    },
-    deals: {
-      title: "Discounts",
-      body: "Sellora reads public shop prices and shows an offer only when it sits under the middle price of the other shops.",
-      loading: "Comparing prices across shops…",
-      empty: "No offers are below the market price right now.",
-      unavailable: "We couldn’t load the latest offers.",
-      retry: "Check prices again",
-      result: "offer",
-      results: "offers",
-      list: "Current discounts",
-      navigation: "Browse discounts",
-      previous: "Previous offer",
-      next: "Next offer",
-      pause: "Pause automatic offers",
-      resume: "Resume automatic offers",
-      offer: "Offer",
-      market: "Market median",
-      under: "under the market",
-      shops: "shops",
-      toman: "toman",
-      open: "Open this offer",
-    },
-    close: {
-      title: "Your next purchase starts with a question",
-      line: "Tell Sellora what you are looking for.",
-    },
-    footerLede: "An AI shopping assistant for store catalogs, in English and Persian.",
-    photoCredits:
-      "Photo credits and licenses",
-  },
   fa: {
     title: ["دنبال چه می‌گردید؟", "در گفت‌وگو خرید کنید."],
     description:
       "بگویید چه می‌خواهید بخرید. سلورا کمک می‌کند گزینه‌ها را محدود کنید و قیمت فروشگاه‌ها را مقایسه کنید.",
-    intro: "کالا و بودجه‌تان را بگویید. سلورا به فارسی و انگلیسی کمک می‌کند گزینه‌های خرید را پیدا کنید.",
+    intro: "کالا و بودجه‌تان را بگویید. سلورا کمک می‌کند گزینه‌های خرید را پیدا کنید.",
     navigation: "منوی اصلی",
     menu: ["کاتالوگ", "طرز کار", "تخفیف‌ها", "نظرها", "پرسش‌ها"],
     preview: "خلاصهٔ خرید",
@@ -181,7 +63,7 @@ const homeCopy = {
     },
     shops: {
       title: "سلورا برای فروشگاه‌ها",
-      body: "طرح فروشگاهی را ببینید تا بدانید مشتری‌ها چطور می‌توانند کالاهای کاتالوگ شما را با زبان خودشان جست‌وجو کنند.",
+      body: "طرح فروشگاهی را ببینید تا بدانید مشتری‌ها چطور می‌توانند کالاهای کاتالوگ شما را جست‌وجو کنند.",
       link: "طرح فروشگاهی را ببینید",
     },
     faq: {
@@ -194,7 +76,7 @@ const homeCopy = {
         },
         {
           q: "می‌توانم به فارسی گفت‌وگو کنم؟",
-          a: "بله. سلورا به زبان پیام شما پاسخ می‌دهد و سایت به فارسی و انگلیسی در دسترس است.",
+          a: "بله. گفت‌وگو و سایت به فارسی است.",
         },
         {
           q: "الان می‌توانم کاتالوگ زنده فروشگاه‌ها را ببینم؟",
@@ -233,7 +115,7 @@ const homeCopy = {
       title: "خرید بعدی‌تان با یک سؤال شروع می‌شود",
       line: "به سلورا بگویید دنبال چه می‌گردید.",
     },
-    footerLede: "دستیار خرید هوشمند برای کاتالوگ فروشگاه، به فارسی و انگلیسی.",
+    footerLede: "دستیار خرید هوشمند برای کاتالوگ فروشگاه، به فارسی.",
     photoCredits:
       "منبع و مجوز عکس‌ها",
   },

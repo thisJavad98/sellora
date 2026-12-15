@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export function generateStaticParams() {
-  return [{ locale: "en" }, { locale: "fa" }];
+  return [{ locale: "fa" }];
 }
 
 export default async function LocaleLayout({

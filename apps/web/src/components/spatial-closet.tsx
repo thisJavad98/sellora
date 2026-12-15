@@ -20,9 +20,8 @@ type Product = {
 
 type Feed = { status: "loading" | "unavailable" } | { status: "ready"; products: Product[] };
 
-function productLabel(product: Product, locale: Locale) {
-  if (locale === "en" && product.alternate_name) return { text: product.alternate_name, lang: "en" };
-  return { text: product.name, lang: "fa" };
+function productLabel(product: Product, _locale: Locale) {
+  return { text: product.name, lang: "fa" as const };
 }
 
 function ProductPhoto({ src, alt, eager = false, missing }: { src: string; alt: string; eager?: boolean; missing?: string }) {

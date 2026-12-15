@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LocaleLink } from "@/components/locale-link";
 import { pathFor, type SiteCopy } from "@/content/copy";
 import { getHomeCopy } from "@/content/home-copy";
 import { api } from "@/lib/api";
@@ -56,7 +55,6 @@ export function SiteHeader({ copy, home }: { copy: SiteCopy; home: boolean }) {
           )}
         </nav>
         <div className="nav__actions">
-          <LocaleLink locale={locale} />
           {checked && identity ? (
             <a className="nav__link nav__account" href={pathFor(locale, "settings")} aria-label={locale === "fa" ? `حساب کاربری ${identity.name || identity.email || ""}` : `Account ${identity.name || identity.email || ""}`}>
               <span className="nav__avatar" aria-hidden="true">{(identity.name || identity.email || copy.brand).slice(0, 1).toLocaleUpperCase(locale)}</span>

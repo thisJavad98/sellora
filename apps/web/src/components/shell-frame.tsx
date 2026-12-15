@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LocaleLink } from "@/components/locale-link";
 import { pathFor, type SiteCopy } from "@/content/copy";
 import { api } from "@/lib/api";
 import "@/styles/shell.css";
@@ -176,7 +175,6 @@ export function ShellFrame({
           ))}
         </nav>
         <div className="shell__foot tw:shrink-0">
-          <LocaleLink locale={copy.locale} />
           <button
             className="shell__theme"
             type="button"

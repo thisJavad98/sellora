@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { AccountForm } from "@/components/account-form";
-import { LocaleLink } from "@/components/locale-link";
 import { pathFor, type SiteCopy } from "@/content/copy";
 import { getHomeCopy } from "@/content/home-copy";
 import "@/styles/inner.css";
@@ -21,7 +20,6 @@ export function AccountPage({ copy, mode }: { copy: SiteCopy; mode: "login" | "r
             <span className="mark" data-mark="arc" aria-hidden="true" />
             {copy.brand}
           </a>
-          <LocaleLink locale={copy.locale} />
         </div>
       </header>
       <main className="account__main wrap" id="top" tabIndex={-1} data-enter>

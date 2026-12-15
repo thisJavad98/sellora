@@ -15,7 +15,6 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
   const [notice, setNotice] = useState<"saved" | "error">();
   const [nameError, setNameError] = useState(false);
   const [name, setName] = useState("");
-  const [language, setLanguage] = useState(copy.locale);
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
@@ -32,7 +31,6 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
         if (controller.signal.aborted) return;
         setProfile(body);
         setName(body.name);
-        setLanguage(body.locale);
         setStatus("ready");
       } catch {
         if (!controller.signal.aborted) setStatus("error");
@@ -58,15 +56,12 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
     try {
       const response = await api("/api/v1/auth/me", {
         method: "PATCH",
-        body: JSON.stringify({ name: name.trim(), locale: language }),
+        body: JSON.stringify({ name: name.trim(), locale: "fa" }),
       });
       if (response.status === 401) {
         setStatus("anonymous");
       } else if (!response.ok) {
         setNotice("error");
-      } else if (language !== copy.locale) {
-        window.location.assign(pathFor(language, "settings"));
-        return;
       } else {
         const saved = await response.json() as Profile;
         setProfile(saved);
@@ -98,7 +93,7 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
     );
   }
 
-  const dirty = name.trim() !== profile.name || language !== profile.locale;
+  const dirty = name.trim() !== profile.name;
   return (
     <div className="settings-card tw:w-full tw:max-w-[620px]">
       <div className="settings-card__identity">
@@ -121,16 +116,6 @@ export function SettingsForm({ copy }: { copy: SiteCopy }) {
             aria-invalid={nameError ? true : undefined}
             aria-describedby={nameError ? "display-name-error" : undefined} />
           {nameError && <p className="err" id="display-name-error" role="alert">{copy.auth.nameError}</p>}
-        </div>
-        <div className="field">
-          <label htmlFor="language">{s.settingsLang}</label>
-          <select id="language" name="language" value={language} disabled={pending} onChange={(event) => {
-            setLanguage(event.target.value as Profile["locale"]);
-            setNotice(undefined);
-          }}>
-            <option value="en" lang="en">English</option>
-            <option value="fa" lang="fa">فارسی</option>
-          </select>
         </div>
         <div className="auth-actions">
           <button className="btn btn--primary" type="submit" disabled={pending || !dirty}>
